@@ -11,6 +11,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.graphics.text.LineBreaker;
 import android.net.Uri;
 import android.text.Layout;
 import android.text.StaticLayout;
@@ -80,7 +81,7 @@ final class LockPicture {
             p.setTextSize(size);
             StaticLayout l = StaticLayout.Builder.obtain(text, 0, text.length(), p, Math.round(w * 0.84f))
                     .setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0, 1.12f)
-                    .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY).build();
+                    .setBreakStrategy(LineBreaker.BREAK_STRATEGY_HIGH_QUALITY).build();
             if (l.getHeight() <= h * (BOTTOM - TOP) || size < w * 0.012f) return l;
             size *= 0.96f;
         }

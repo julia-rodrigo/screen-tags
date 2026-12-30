@@ -154,6 +154,26 @@ public class ScreenTagsTest {
         }
     }
 
+    @Test public void everyQuoteFitsWholeInTheWidgetAndTheBoxHugsIt() {
+        int[] views = {R.id.quote_soft, R.id.quote_handwritten, R.id.quote_storybook, R.id.quote_space};
+        for (int font = 0; font < views.length; font++) {
+            new Settings(c).font(font);
+            for (int i = 0; i < count(); i++) {
+                quotes.show(all().optJSONObject(i).optInt("id"));
+                for (int[] dp : new int[][] {{360, 590}, {360, 180}}) {
+                    View v = QuoteWidget.views(c, dp[0], dp[1]).apply(c, new FrameLayout(c));
+                    int w = dp[0] * 3, h = dp[1] * 3;
+                    v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+                    v.layout(0, 0, w, h);
+                    android.widget.TextView t = v.findViewById(views[font]);
+                    assertTrue(t.getLayout().getHeight() <= t.getHeight());
+                    assertEquals(90, v.findViewById(R.id.next).getHeight());
+                    assertEquals(t.getHeight() + 120, v.findViewById(R.id.box).getHeight());
+                }
+            }
+        }
+    }
+
     /** Pictures to look at, in app/build/pictures. */
     @Test public void drawPictures() throws Exception {
         JSONObject shortest = null, longest = null;
@@ -173,8 +193,8 @@ public class ScreenTagsTest {
                 save(LockPicture.draw(c, 1080, 2340, quotes.nowText()), "photo-" + name);
                 assertTrue(LockPicture.photo(c).delete());
             }
-            for (int[] dp : new int[][] {{360, 270}, {360, 180}, {170, 180}}) {
-                View v = QuoteWidget.views(c).apply(c, new FrameLayout(c));
+            for (int[] dp : new int[][] {{360, 270}, {360, 180}, {250, 110}}) {
+                View v = QuoteWidget.views(c, dp[0], dp[1]).apply(c, new FrameLayout(c));
                 int w = dp[0] * 3, h = dp[1] * 3;
                 for (int pass = 0; pass < 2; pass++) {
                     v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),

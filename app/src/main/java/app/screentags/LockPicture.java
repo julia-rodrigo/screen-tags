@@ -72,12 +72,14 @@ final class LockPicture {
     static StaticLayout fit(Context c, String text, int w, int h) {
         TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(INK);
+        p.setTextScaleX(Settings.NARROW);
+        p.setLetterSpacing(Settings.CLOSE);
         p.setTypeface(c.getResources().getFont(Settings.FONTS[new Settings(c).font()]));
         float size = w * 0.05f;
         while (true) {
             p.setTextSize(size);
             StaticLayout l = StaticLayout.Builder.obtain(text, 0, text.length(), p, Math.round(w * 0.86f))
-                    .setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0, 1.05f)
+                    .setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0, 0.94f)
                     .setBreakStrategy(LineBreaker.BREAK_STRATEGY_HIGH_QUALITY).build();
             if (l.getHeight() <= h * (BOTTOM - TOP) || size < w * 0.012f) return l;
             size *= 0.96f;

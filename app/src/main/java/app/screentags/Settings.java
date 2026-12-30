@@ -17,6 +17,9 @@ final class Settings {
 
     static final int[] FONTS = {R.font.soft, R.font.handwritten, R.font.storybook, R.font.space};
 
+    /** Compact letters: narrower and closer, at the same height. The widget's are in styles.xml. */
+    static final float NARROW = 0.88f, CLOSE = -0.04f;
+
     /** An index into FONTS. */
     int font() { return Math.floorMod(p.getInt("font", 3), FONTS.length); }
     void font(int f) { p.edit().putInt("font", f).commit(); }

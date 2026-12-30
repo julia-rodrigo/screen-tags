@@ -7,12 +7,10 @@
     <style name="Quote">
         <item name="android:gravity">center</item>
         <item name="android:textColor">#111111</item>
-        <item name="android:lineSpacingMultiplier">1.1</item>
+        <item name="android:textScaleX">0.88</item>
+        <item name="android:letterSpacing">-0.04</item>
+        <item name="android:textSize">18sp</item>
         <item name="android:text">Your quote shows here</item>
-        <item name="android:autoSizeTextType">uniform</item>
-        <item name="android:autoSizeMinTextSize">8sp</item>
-        <item name="android:autoSizeMaxTextSize">18sp</item>
-        <item name="android:autoSizeStepGranularity">0.5sp</item>
     </style>
     <color name="night">#0F1115</color>
 </resources>

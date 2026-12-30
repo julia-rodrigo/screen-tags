@@ -18,11 +18,11 @@ final class Settings {
     static final int[] FONTS = {R.font.soft, R.font.handwritten, R.font.storybook, R.font.space};
 
     /** An index into FONTS. */
-    int font() { return Math.floorMod(p.getInt("font", 0), FONTS.length); }
+    int font() { return Math.floorMod(p.getInt("font", 3), FONTS.length); }
     void font(int f) { p.edit().putInt("font", f).commit(); }
 
     /** The light behind the words: 0 solid, 1 a little see-through, 2 very see-through. */
-    int clear() { return Math.floorMod(p.getInt("clear", 1), 3); }
+    int clear() { return Math.floorMod(p.getInt("clear", 2), 3); }
     void clear(int level) { p.edit().putInt("clear", level).commit(); }
 
     String finger() { return p.getString("finger", "trail"); }

@@ -37,7 +37,7 @@ public class ScreenTagsTest {
         Quotes.random = new Random(5);
         quotes = new Quotes(c);
         // The starting quotes are not in git, so bring the table to a known size either way.
-        while (count() < 28) quotes.add("Quote number " + count());
+        while (count() < 28) quotes.add("Quote number " + count(), new JSONArray());
         quotes.next();
         while (left() > 0) quotes.next();
     }
@@ -67,7 +67,7 @@ public class ScreenTagsTest {
 
     @Test public void aNewQuoteComesUpInTheSameRound() {
         quotes.next();
-        quotes.add("  Kept exactly, \"typos\" an all\n");
+        quotes.add("  Kept exactly, \"typos\" an all\n", new JSONArray());
         int id = all().optJSONObject(count() - 1).optInt("id");
         assertEquals("  Kept exactly, \"typos\" an all\n", all().optJSONObject(count() - 1).optString("text"));
         boolean seen = false;
@@ -77,10 +77,47 @@ public class ScreenTagsTest {
 
     @Test public void editKeepsTheOldWordsAndThePlace() {
         JSONObject q = all().optJSONObject(3);
-        quotes.edit(q.optInt("id"), "New words");
+        quotes.edit(q.optInt("id"), "New words", new JSONArray().put(1));
         JSONObject after = all().optJSONObject(3);
         assertEquals("New words", after.optString("text"));
         assertEquals(q.optString("text"), after.optJSONArray("old").optString(0));
+    }
+
+    @Test public void anUpdateFromVersion1KeepsEditsAndAddsOnlyNewStarters() throws Exception {
+        while (count() > 28) quotes.remove(all().optJSONObject(count() - 1).optInt("id"));
+        int id = all().optJSONObject(0).optInt("id");
+        quotes.edit(id, "Mine", new JSONArray());
+        JSONObject old = quotes.read();
+        old.remove("starters");
+        c.getSharedPreferences("quotes", 0).edit().putString("state", old.toString()).commit();
+        int extra = 0;
+        try (java.io.InputStream in = c.getAssets().open("quotes.json")) {
+            extra = Math.max(0, new JSONArray(new String(in.readAllBytes(), "UTF-8")).length() - 28);
+        } catch (java.io.IOException none) { }
+        quotes = new Quotes(c);
+        assertEquals(28 + extra, count());
+        assertEquals("Mine", all().optJSONObject(0).optString("text"));
+        while (count() > 28) quotes.remove(all().optJSONObject(28).optInt("id"));
+        assertEquals("a deleted starter stays deleted", 28, new Quotes(c).read().optJSONArray("quotes").length());
+    }
+
+    @Test public void highlightsJoinNeighbouringWords() {
+        Quotes.Quote q = new Quotes.Quote(1, "one two\n three  four", Set.of(1, 2));
+        assertEquals("two\n three", q.text().substring(Marks.runs(q, false).get(0)[0], Marks.runs(q, false).get(0)[1]));
+        assertEquals(1, Marks.runs(q, false).size());
+        assertEquals(q.text().length(), Marks.runs(q, true).get(0)[1]);
+    }
+
+    @Test public void movingChangesOnlyTheTable() {
+        quotes.next();
+        String left = quotes.read().optString("left");
+        int id = all().optJSONObject(5).optInt("id"), n = count();
+        quotes.move(id, 0);
+        assertEquals(id, all().optJSONObject(0).optInt("id"));
+        quotes.move(id, 999);
+        assertEquals(id, all().optJSONObject(n - 1).optInt("id"));
+        assertEquals(n, count());
+        assertEquals(left, quotes.read().optString("left"));
     }
 
     @Test public void removingAndPickingKeepTheRoundRight() {
@@ -93,12 +130,12 @@ public class ScreenTagsTest {
         assertEquals(picked, now());
         while (left() > 0) { quotes.next(); assertNotEquals(picked, now()); assertNotEquals(gone, now()); }
         while (count() > 0) quotes.remove(now());
-        assertEquals("", quotes.nowText());
+        assertEquals("", quotes.now().text());
         quotes.next();
-        quotes.add("Only one");
-        assertEquals("Only one", quotes.nowText());
+        quotes.add("Only one", new JSONArray());
+        assertEquals("Only one", quotes.now().text());
         quotes.next();
-        assertEquals("Only one", quotes.nowText());
+        assertEquals("Only one", quotes.now().text());
     }
 
     @Test public void lockScreenChangesOnlyWhenTurnedOn() {
@@ -114,10 +151,13 @@ public class ScreenTagsTest {
     @Test public void everyQuoteFitsWholeOnTheLockScreen() {
         for (int i = 0; i < count(); i++) {
             String text = all().optJSONObject(i).optString("text");
-            StaticLayout l = LockPicture.fit(text, 1080, 2340);
-            assertTrue(l.getHeight() <= 2340 * 0.401f);
-            assertEquals(text.length(), l.getLineEnd(l.getLineCount() - 1));
-            assertTrue("size " + l.getPaint().getTextSize(), l.getPaint().getTextSize() >= 36);
+            for (int font = 0; font < Settings.FONTS.length; font++) {
+                new Settings(c).font(font);
+                StaticLayout l = LockPicture.fit(c, text, 1080, 2340);
+                assertTrue(l.getHeight() <= 2340 * 0.361f);
+                assertEquals(text.length(), l.getLineEnd(l.getLineCount() - 1));
+                assertTrue("size " + l.getPaint().getTextSize(), l.getPaint().getTextSize() >= 36);
+            }
         }
     }
 
@@ -134,10 +174,10 @@ public class ScreenTagsTest {
         for (JSONObject q : new JSONObject[] {shortest, longest}) {
             String name = q == shortest ? "short" : "long";
             quotes.show(q.optInt("id"));
-            save(LockPicture.draw(c, 1080, 2340, quotes.nowText()), "lock-" + name);
+            save(LockPicture.draw(c, 1080, 2340, quotes.now()), "lock-" + name);
             if (shot != null) {
                 java.nio.file.Files.copy(new File(shot).toPath(), LockPicture.photo(c).toPath());
-                save(LockPicture.draw(c, 1080, 2340, quotes.nowText()), "photo-" + name);
+                save(LockPicture.draw(c, 1080, 2340, quotes.now()), "photo-" + name);
                 assertTrue(LockPicture.photo(c).delete());
             }
             for (int[] dp : new int[][] {{360, 270}, {360, 180}, {170, 180}}) {

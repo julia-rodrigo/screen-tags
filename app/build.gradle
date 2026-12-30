@@ -10,8 +10,8 @@ android {
         applicationId "app.screentags"
         minSdk 28
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "2.0"
     }
     signingConfigs {
         if (key.exists()) mine { storeFile key; storePassword "screentags"; keyAlias "screentags"; keyPassword "screentags" }

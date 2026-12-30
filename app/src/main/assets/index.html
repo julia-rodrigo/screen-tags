@@ -4,217 +4,476 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Screen Tags</title>
 <style>
-:root{--ink:#f6f1e7;--mute:#9a9ca5;--line:#ffffff14;--gold:#e9a23b;--mint:#8fb8a0;--mono:"IBM Plex Mono",ui-monospace,"Roboto Mono",monospace}
+@font-face{font-family:Grotesk;src:url(fonts/space-grotesk-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Grotesk;src:url(fonts/space-grotesk-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Grotesk;src:url(fonts/space-grotesk-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Soft;src:url(fonts/nunito-latin-700-normal.woff2)}
+@font-face{font-family:Hand;src:url(fonts/patrick-hand-latin-400-normal.woff2)}
+@font-face{font-family:Story;src:url(fonts/lora-latin-600-italic.woff2)}
+:root{--ink:#f6f1e7;--mute:#9a9ca5;--line:#ffffff14;--gold:#e9a23b;--mint:#8fb8a0;--mono:Plex,monospace}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0f1115;color:var(--ink);font:15px/1.45 "Space Grotesk",system-ui,sans-serif;padding:18px 18px 110px;overflow-x:hidden}
-#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-h1{font-size:20px;margin:0;flex:1}
-h2{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:30px 0 10px}
-header{display:flex;align-items:center;gap:8px}
+body{margin:0;background:#0f1115;color:var(--ink);font:15px/1.5 Grotesk,system-ui,sans-serif;overflow-x:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+#aurora{position:fixed;inset:-30% -20% auto;height:80vh;z-index:-3;opacity:.16;filter:blur(50px);
+  background:radial-gradient(closest-side at 28% 45%,#b9a4ff,transparent),radial-gradient(closest-side at 72% 38%,#8fb8a0,transparent),radial-gradient(closest-side at 50% 68%,#e9a23b88,transparent)}
+.page{display:none;padding:18px 18px 170px;min-height:100vh}
+.page.on{display:block}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:active{transform:scale(.97)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
-.round{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);color:var(--gold);font-size:18px}
+h2{display:flex;align-items:center;gap:8px;min-height:44px;font:600 12px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--gold);margin:0}
+h2 .sp{flex:1}
+.round{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff22;color:var(--gold);font-size:17px}
+.round[aria-pressed=true]{background:var(--gold);color:#17130a}
 .pill{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #ffffff2b;white-space:nowrap}
-.pill.main{background:var(--gold);border-color:var(--gold);color:#17130a;font-weight:600}
+.pill.main{background:var(--gold);border-color:var(--gold);color:#17130a;font-weight:700}
 .pill.no{color:#f4a6c6}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.hint{color:var(--mute);font-size:13px;margin:8px 0 0}
-#now{font-size:18px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 14px}
-.tabs{display:flex;gap:18px;margin:4px 0 6px}
-.tabs button{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);min-height:44px;border-bottom:2px solid transparent}
+.hint{color:var(--mute);font-size:13px;margin:10px 0 0}
+.glow{filter:drop-shadow(0 0 5px var(--c))}
+/* star map */
+#map{display:block;width:100%;max-width:440px;margin:0 auto;touch-action:pan-y;overflow:visible}
+#map text{text-anchor:middle;fill:var(--ink);font-family:var(--mono)}
+#map [role=button]{cursor:pointer;outline-offset:2px}
+mark{background:var(--m);color:#111;border-radius:.2em;padding:0 .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.words{font-size:17px;line-height:1.9;margin-top:4px}
+.words button{padding:3px 4px;border-radius:5px}
+.words [aria-pressed=true]{background:var(--m);color:#111}
+#now{font-size:19px;font-family:var(--quote);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;max-width:520px;margin:6px auto 0;width:100%;display:block}
+/* table */
+.tabs{display:flex;gap:20px;margin:4px 0 6px}
+.tabs button{font:600 12px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);min-height:44px;border-bottom:2px solid transparent}
 .tabs [aria-pressed=true]{color:var(--ink);border-color:var(--gold)}
 input,textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:none;border:0;border-bottom:1px solid #ffffff2b;border-radius:0;padding:10px 0;outline-offset:6px}
 textarea{resize:none;overflow:hidden;line-height:1.5;display:block}
 ::placeholder{color:var(--mute)}
 table{width:100%;border-collapse:collapse;table-layout:fixed}
-th{font:600 11px var(--mono);color:var(--mute);text-align:left;padding:8px 0}
-th:first-child,td:first-child{width:36px}th:nth-child(2),td:nth-child(2){width:32px}
-td{vertical-align:top;padding:9px 0}
-td:first-child{position:relative}
-td:first-child:before{content:"";position:absolute;left:10px;top:0;bottom:0;width:1px;background:#ffffff1f}
-td svg{position:relative;display:block;margin-top:1px;background:#0f1115;border-radius:50%}
-.n{font:13px/22px var(--mono);color:var(--mute)}
+th{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:left;padding:8px 0}
+.c1{width:38px}.c2{width:32px}.c3{width:44px}
+td{vertical-align:top;padding:10px 0}
+td.c1{position:relative}
+td.c1:before{content:"";position:absolute;left:12px;top:0;bottom:0;width:1px;background:linear-gradient(#ffffff33,#ffffff14)}
+.node{position:relative;overflow:visible;display:block;background:radial-gradient(#0f1115 60%,transparent 72%)}
+.n{font:13px/23px var(--mono);color:var(--mute)}
 .q{text-align:left;width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
-.isnow .q{color:var(--gold)}
+.isnow .q{color:#f5d76e}
+.grip{touch-action:none;width:44px;height:44px;margin:-10px 0;color:var(--mute);font-size:20px;text-align:right}
+.moving{background:#ffffff0d}
+/* screens */
+.phones{display:flex;justify-content:center;gap:26px;margin:6px 0 22px}
+.phone{width:142px;text-align:center}
+.phone svg{display:block;width:100%;overflow:visible}
+.phone .in-t{height:100%;display:flex;flex-direction:column;justify-content:center;font-family:var(--quote);line-height:1.35;color:#111;overflow:hidden;text-align:center}
+.phone span{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);display:block;margin-top:8px}
+.phone .on{color:var(--mint)}
+.set{position:relative;display:grid;grid-template-columns:38px 1fr auto;align-items:center;width:100%;min-height:58px;text-align:left}
+.set:before{content:"";position:absolute;left:12px;top:0;bottom:0;width:1px;background:#ffffff24}
+.set small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.set b{font:400 13px var(--mono);color:var(--gold);padding-left:10px}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:12px 10px 14px;background:linear-gradient(transparent,#0f1115 38%);z-index:3}
+nav button{min-width:84px;min-height:50px;color:var(--mute);font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+nav i{display:block;font:normal 21px/26px system-ui}
+nav [aria-current]{color:var(--gold)}
+#add{position:fixed;right:18px;bottom:88px;z-index:3;box-shadow:0 0 22px #e9a23b55}
+/* sheet */
 #shade{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:5}
 #shade.on{display:flex}
-#sheet{background:#171a21;border-radius:22px 22px 0 0;padding:20px 18px 28px;width:100%;max-height:88vh;overflow:auto}
-#sheet h2{margin-top:0}
+#sheet{background:#171a21;border-radius:24px 24px 0 0;padding:16px 18px 28px;width:100%;max-height:90vh;overflow:auto}
 #sheet .row{margin-top:18px}
 .old{margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mute);font-size:14px}
 .old button{color:var(--gold);min-height:40px;display:block}
-label.opt{display:flex;gap:12px;align-items:center;min-height:46px}
-input[type=radio]{accent-color:var(--gold);width:20px;height:20px;margin:0;flex:none}
-#add{position:fixed;right:18px;bottom:22px;box-shadow:0 4px 18px #0009}
-.spark{position:fixed;pointer-events:none;z-index:9;animation:fly .75s ease-out forwards}
+.opt{display:flex;gap:12px;align-items:center;min-height:46px;width:100%;text-align:left}
+/* motion */
+.spark{position:fixed;pointer-events:none;z-index:9;animation:fly var(--t,.75s) ease-out forwards}
+.ring{position:fixed;pointer-events:none;z-index:9;width:34px;height:34px;margin:-17px;border:1.5px solid var(--gold);border-radius:50%;animation:ring .6s ease-out forwards}
+.dust{position:fixed;bottom:-10px;pointer-events:none;z-index:-1;width:3px;height:3px;border-radius:50%;background:#f5d76e;opacity:0;animation:dust 12s linear infinite}
+.ping{opacity:0;transform-box:fill-box;transform-origin:center}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(120deg);opacity:0}}
+@keyframes ring{from{transform:scale(.3)}to{transform:scale(1.7);opacity:0}}
+@keyframes dust{10%{opacity:.5}80%{opacity:.35}to{transform:translate(20px,-105vh);opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 @keyframes fade{from{opacity:0}}
-@keyframes tw{50%{opacity:.05}}
-@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-14px)}}
-[data-motion=little] .in,[data-motion=little] #sheet{animation:fade .3s}
-[data-motion=normal] .in,[data-motion=extra] .in{animation:rise .5s both;animation-delay:calc(var(--i,0)*40ms)}
-[data-motion=normal] #sheet,[data-motion=extra] #sheet{animation:rise .25s}
+@keyframes tw{50%{opacity:.04}}
+@keyframes ping{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(3.4)}}
+@keyframes turn{from{opacity:0;transform:rotate(-8deg) scale(.9)}}
+@keyframes pop{0%{transform:scale(.7)}55%{transform:scale(1.22)}}
+@keyframes draw{from{stroke-dashoffset:var(--len)}}
+@keyframes breathe{50%{filter:drop-shadow(0 0 9px var(--c))}}
+@keyframes bounce{40%{transform:translateY(-6px)}}
+@keyframes aurora{to{transform:translate(9%,7%) scale(1.15)}}
+[data-motion=little] :is(.in,.turn,#sheet){animation:fade .3s}
+:is([data-motion=little],[data-motion=normal],[data-motion=extra]) .arc{animation:draw 1.1s ease-out}
+:is([data-motion=normal],[data-motion=extra]) .in{animation:rise .5s both;animation-delay:calc(var(--i,0)*40ms)}
+:is([data-motion=normal],[data-motion=extra]) .turn{animation:turn .6s ease-out;transform-origin:50% 50%}
+:is([data-motion=normal],[data-motion=extra]) #sheet{animation:rise .25s}
+:is([data-motion=normal],[data-motion=extra]) .ping{animation:ping 2.4s ease-out infinite}
+:is([data-motion=normal],[data-motion=extra]) .pop{animation:pop .38s;transform-box:fill-box;transform-origin:center}
 [data-motion=normal] .tw{animation:tw 4.5s infinite}[data-motion=extra] .tw{animation:tw 2.6s infinite}
-[data-motion=extra] #sky{animation:drift 9s ease-in-out infinite alternate}
+[data-motion=extra] #aurora{animation:aurora 14s ease-in-out infinite alternate;opacity:.3}
+[data-motion=extra] .glow{animation:breathe 3s infinite}
+[data-motion=extra] nav [aria-current] i{animation:bounce .5s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <body>
-<svg id="sky" aria-hidden="true"></svg>
-<header><h1>Screen Tags</h1><button class="round" id="motion" aria-label="Animation">✧</button></header>
+<div id="aurora"></div><svg id="sky" aria-hidden="true"></svg>
 <main>
-  <h2>On your screens now</h2>
-  <p id="now"></p>
-  <div class="row"><button class="pill main" id="next">✦ Next quote</button></div>
-  <p class="hint" id="progress"></p>
-
-  <h2>Where it shows</h2>
-  <div class="row"><button class="pill" id="widget">Add to home screen</button><button class="pill" id="lock"></button></div>
-  <div class="row" id="lockmore" style="margin-top:10px"><button class="pill" id="photo">Choose picture</button><button class="pill" id="sky2">Use starry sky</button></div>
-  <p class="hint" id="lockhint"></p>
-  <div class="row" style="margin-top:10px"><button class="pill" id="every"></button></div>
-
-  <h2>All quotes</h2>
-  <input id="find" type="search" placeholder="Find a quote" aria-label="Find a quote">
-  <div class="tabs" id="tabs"></div>
-  <table><thead><tr><th><span style="position:absolute;opacity:0">Shown</span></th><th>#</th><th>Quote</th></tr></thead><tbody id="rows"></tbody></table>
-  <p class="hint" id="none"></p>
+  <section class="page" id="p0">
+    <h2><i>✦</i>Your sky<span class="sp"></span><button class="round" data-motionbtn aria-label="Animation">✧</button></h2>
+    <svg id="map" viewBox="0 0 360 340"></svg>
+    <button id="now"></button>
+    <p class="hint" id="progress" style="text-align:center"></p>
+  </section>
+  <section class="page" id="p1">
+    <h2><i>◆</i>All quotes<span class="sp"></span><button class="round" id="sort" aria-label="Change order">⇅</button></h2>
+    <input id="find" type="search" placeholder="Find a quote" aria-label="Find a quote">
+    <div class="tabs" id="tabs"></div>
+    <table><thead><tr><th class="c1" aria-label="Shown"></th><th class="c2">#</th><th>Quote</th><th class="c3" id="gripcol" hidden></th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="hint" id="none"></p>
+  </section>
+  <section class="page" id="p2">
+    <h2><i>▲</i>Your screens<span class="sp"></span><button class="round" data-motionbtn aria-label="Animation">✧</button></h2>
+    <div class="phones" id="phones"></div>
+    <div id="sets"></div>
+  </section>
 </main>
 <button class="pill main" id="add">+ Add quote</button>
+<nav id="nav"></nav>
 <div id="shade"><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <script>
 const $ = id => document.getElementById(id);
-const COLOURS = ["#e9a23b", "#f4a6c6", "#b9a4ff", "#7fb6ff", "#8fb8a0", "#f5d76e"];
-const EVERY = [[15, "15 minutes"], [30, "30 minutes"], [60, "hour"], [180, "3 hours"], [720, "12 hours"], [1440, "day"], [0, null]];
-const SHAPES = ["M11 2l2.6 6.4 6.4 2.6-6.4 2.6L11 20l-2.6-6.4L2 11l6.4-2.6z", "M11 4l7.5 13.5h-15z", "M11 2.5l8.5 8.5-8.5 8.5L2.5 11z", "M4 4h14v14H4z", "M11 3a8 8 0 1 0 .01 0z"];
-let S, tab = "all", draft = null;
+const COLOURS = ["#e9a23b", "#f4a6c6", "#b9a4ff", "#7fb6ff", "#8fb8a0", "#f5d76e"], MINT = "#8fb8a0";
+const EVERY = [[15, "15 min"], [30, "30 min"], [60, "hour"], [180, "3 hours"], [720, "12 hours"], [1440, "day"], [0, null]];
+const FONTS = [["Soft", "Soft"], ["Hand", "Handwritten"], ["Story", "Storybook"], ["Grotesk", "Space"]], CLEAR = ["Solid", "A little", "A lot"];
+const MARKS = ["#ffd84d", "#ffa9cb", "#c9b8ff", "#9ccbff", "#a6e3be", "#ffc078"], markColour = id => MARKS[id % 6];
+const PAGES = [["✦", "Sky"], ["◆", "Quotes"], ["▲", "Screens"]];
+let S, tab = "all", draft = null, page = 0, sorting = false;
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-const everyText = m => { const e = EVERY.find(x => x[0] === m); return e && e[1] ? "New quote every " + e[1] : "New quote only when I tap ✦"; };
+const everyText = m => { const e = EVERY.find(x => x[0] === m); return e && e[1] ? "Every " + e[1] : "Only when I tap"; };
+const esc = t => t.replace(/[&<>"]/g, c => "&#" + c.charCodeAt() + ";");
+const colour = id => COLOURS[id % 6];
+const seeded = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+const lively = () => ["normal", "extra"].includes(S.motion) && !still();
 
-function node(id, shown) {
-  const c = shown ? "#8fb8a0" : COLOURS[id % 6];
-  return `<svg width="22" height="22" viewBox="0 0 22 22" role="img" aria-label="${shown ? "Shown" : "Still to come"}"><path d="${SHAPES[id % 5]}" fill="${shown ? c : "none"}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>${shown ? '<path d="M8 11.3l2.2 2.2 4-4.4" fill="none" stroke="#0f1115" stroke-width="1.8"/>' : ""}</svg>`;
+/** The quote as safe HTML, with its highlighted words marked. */
+function marked(q) {
+  const hl = new Set(q.hl), out = [];
+  let i = 0, open = false;
+  for (const part of q.text.split(/(\s+)/)) {
+    if (!part) continue;
+    if (/^\s/.test(part)) { if (open && !(S.markAll || hl.has(i))) { out.push("</mark>"); open = false; } out.push(part); continue; }
+    if ((S.markAll || hl.has(i)) && !open) { out.push("<mark>"); open = true; }
+    out.push(esc(part)); i++;
+  }
+  return out.join("") + (open ? "</mark>" : "");
+}
+/** Highlights follow their words when the text around them changes. */
+function moveMarks(from, to, hl) {
+  const a = from.match(/\S+/g) || [], b = to.match(/\S+/g) || [];
+  let head = 0, tail = 0;
+  while (head < a.length && head < b.length && a[head] === b[head]) head++;
+  while (tail < a.length - head && tail < b.length - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++;
+  return hl.flatMap(i => i < head ? [i] : i >= a.length - tail ? [i + b.length - a.length] : a.length === b.length ? [i] : []);
+}
+
+/** One constellation shape: star, triangle, diamond, square or circle. */
+function shape(type, x, y, r, c, filled, more = "") {
+  const p = pts => "M" + pts.map(([a, b]) => (x + a * r).toFixed(1) + " " + (y + b * r).toFixed(1)).join("L") + "z", k = .3;
+  const d = [() => p([[0, -1.2], [k, -k], [1.2, 0], [k, k], [0, 1.2], [-k, k], [-1.2, 0], [-k, -k]]), () => p([[0, -1.05], [1, .75], [-1, .75]]),
+    () => p([[0, -1.1], [1.1, 0], [0, 1.1], [-1.1, 0]]), () => p([[-.8, -.8], [.8, -.8], [.8, .8], [-.8, .8]]),
+    () => `M${x - r * .9} ${y}a${r * .9} ${r * .9} 0 1 0 ${r * 1.8} 0a${r * .9} ${r * .9} 0 1 0 ${-r * 1.8} 0z`][type % 5]();
+  return `<path d="${d}" fill="${filled ? c : "#0f1115"}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round" style="--c:${c}" class="${filled ? "glow" : ""}" ${more}/>`;
+}
+const node = (type, c, done, label = "") => `<svg class="node" width="25" height="25" viewBox="0 0 25 25" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${shape(type, 12.5, 12.5, 8.6, done ? MINT : c, done)}${done ? '<path d="M9.6 12.9l2.1 2.1 3.8-4.2" fill="none" stroke="#0f1115" stroke-width="1.8"/>' : ""}</svg>`;
+function sky(n, seed, w, h, unit = "") {
+  const r = seeded(seed);
+  return Array.from({ length: n }, () => `<circle cx="${(r() * w).toFixed(1)}${unit}" cy="${(r() * h).toFixed(1)}${unit}" r="${(.4 + r() * .9).toFixed(1)}" fill="#fff" opacity="${(.1 + r() * .35).toFixed(2)}"${r() < .2 ? ` class="tw" style="animation-delay:-${(r() * 4).toFixed(1)}s"` : ""}/>`).join("");
 }
 
 function refresh(enter) {
   S = JSON.parse(Native.state());
-  const { quotes, left, now } = S.q, current = quotes.find(q => q.id === now);
   document.body.dataset.motion = S.motion;
-  $("now").textContent = current ? current.text : "No quotes yet. Add your first one.";
-  $("next").disabled = quotes.length < 2;
-  $("next").style.opacity = quotes.length < 2 ? .4 : 1;
-  $("progress").textContent = !quotes.length ? "" : left.length
-    ? `${quotes.length - left.length} of ${quotes.length} shown this round. The rest come in random order before any repeats.`
-    : `All ${quotes.length} shown. The next one starts a freshly shuffled round.`;
-  $("lock").textContent = S.lock ? "Lock screen: on" : "Put on lock screen";
-  $("lock").style.borderColor = S.lock ? "var(--mint)" : "";
-  $("lockmore").style.display = S.lock ? "" : "none";
-  $("sky2").style.display = S.photo ? "" : "none";
-  $("lockhint").textContent = S.lock ? (S.photo ? "The quote is drawn on your picture." : "The quote is drawn on a starry sky. Choose a picture to use your own.") : "This replaces your lock screen picture. You can choose which picture goes behind the quote.";
-  $("every").textContent = everyText(S.minutes);
-  table(enter === true);
+  document.body.style.setProperty("--quote", FONTS[S.font][0]);
+  document.querySelectorAll(".dust").forEach(d => d.remove());
+  if (S.motion === "extra") for (let i = 0; i < 14; i++) { const d = el("i", { className: "dust" }); d.style.cssText = `left:${i * 7.3}%;animation-delay:-${i * 1.7 % 12}s`; document.body.append(d); }
+  $("nav").replaceChildren(...PAGES.map(([icon, name], i) => {
+    const b = el("button", { onclick: () => go(i) }, el("i", { textContent: icon }), name);
+    if (i === page) b.setAttribute("aria-current", "page");
+    return b;
+  }));
+  PAGES.forEach((_, i) => $("p" + i).classList.toggle("on", i === page));
+  $("add").style.display = page === 1 && !sorting ? "" : "none";
+  [map, table, screens][page](enter === true);
+}
+function go(i) {
+  if (i < 0 || i >= PAGES.length || i === page) return;
+  page = i; sorting = false; scrollTo(0, 0); refresh(true);
+}
+
+/** Every quote is a star on the ring. Shown ones light up and join. */
+function map(enter) {
+  const { quotes, left, now } = S.q, waiting = new Set(left), n = quotes.length, rings = Math.max(1, Math.ceil(n / 36)), done = n - left.length;
+  const cx = 180, cy = 170, size = rings === 1 ? 8 : Math.max(3.2, 7 - rings * .6), per = Math.ceil(n / rings);
+  const at = quotes.map((q, i) => {
+    const ring = Math.floor(i / per), count = Math.min(per, n - ring * per), r = seeded(q.id * 7919 + 3); r();
+    const a = (i % per) / count * 2 * Math.PI - Math.PI / 2 + ring * .15, d = rings === 1 ? 126 + r() * 30 : 156 - ring * (62 / (rings - 1));
+    return [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
+  });
+  let lines = "", stars = "";
+  for (let i = 0; i < n && n > 1; i++) {
+    const j = (i + 1) % n, [a, b] = [at[i], at[j]], lit = !waiting.has(quotes[i].id) && !waiting.has(quotes[j].id);
+    if (Math.floor(i / per) === Math.floor(j / per) || rings === 1)
+      lines += `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="${lit ? MINT : "#fff"}" stroke-width="${lit ? 1.4 : .8}" opacity="${lit ? .75 : .16}"/>`;
+  }
+  quotes.forEach((q, i) => {
+    const [x, y] = at[i], is = q.id === now, c = is ? "#f5d76e" : waiting.has(q.id) ? colour(q.id) : MINT;
+    const pings = is ? [0, 1.2].map(d => `<circle cx="${x}" cy="${y}" r="${size}" fill="none" stroke="${c}" class="ping" style="animation-delay:${d}s"/>`).join("") : "";
+    stars += `<g role="button" tabindex="0" data-i="${i}" aria-label="Quote ${i + 1}${is ? ", showing now" : waiting.has(q.id) ? ", still to come" : ", shown"}"><circle cx="${x}" cy="${y}" r="${rings === 1 ? 16 : size + 2}" fill="transparent"/>${pings}<g class="${is ? "pop" : ""}">${shape(q.id, x, y, is ? size * 1.45 : size, c, !waiting.has(q.id))}</g></g>`;
+  });
+  const R = 74, len = 2 * Math.PI * R, part = n ? done / n : 0, a = part * 2 * Math.PI - Math.PI / 2, can = n > 1;
+  $("map").innerHTML = `<g class="${enter ? "turn" : ""}">${sky(70, 11, 360, 340)}${lines}${stars}</g>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#ffffff14" stroke-width="3"/>
+    <circle class="${enter ? "arc" : ""}" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#e9a23b" stroke-width="3" stroke-linecap="round" stroke-dasharray="${len * part} ${len}" style="--len:${len * part}" transform="rotate(-90 ${cx} ${cy})" opacity="${part ? 1 : 0}"/>
+    ${part ? shape(0, cx + Math.cos(a) * R, cy + Math.sin(a) * R, 8, "#f5d76e", true) : ""}
+    <g role="button" tabindex="0" id="next" aria-label="Next quote" ${can ? "" : 'aria-disabled="true" opacity=".4"'}><circle cx="${cx}" cy="${cy}" r="64" fill="transparent"/>
+    <text x="${cx}" y="${cy - 4}" font-size="34" font-weight="600">${done}<tspan font-size="17" fill="#9a9ca5">/${n}</tspan></text>
+    <text x="${cx}" y="${cy + 26}" font-size="13" font-weight="600" style="fill:#e9a23b">✦ Next</text></g>`;
+  $("map").querySelectorAll("[role=button]").forEach(g => {
+    const act = () => g.id === "next" ? can && next() : edit(quotes[+g.dataset.i]);
+    g.onclick = act;
+    g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } };
+  });
+  const q = quotes.find(q => q.id === now);
+  if (q) { $("now").innerHTML = marked(q); $("now").style.setProperty("--m", markColour(q.id)); } else $("now").textContent = "No quotes yet. Tap here to add your first one.";
+  $("now").onclick = () => q ? edit(q) : add();
+  $("progress").textContent = !n ? "" : left.length ? "Each shape is a quote. Every one lights up before any repeats." : "Every quote has lit up. The next one starts a fresh random round.";
+}
+function next() {
+  const b = $("next").getBoundingClientRect();
+  Native.next(); refresh();
+  burst(b.x + b.width / 2, b.y + b.height / 2, S.motion === "extra" ? 18 : 9);
+  $("now").className = ""; void $("now").offsetWidth; $("now").className = "in";
 }
 
 function table(enter) {
   const { quotes, left, now } = S.q, waiting = new Set(left), word = $("find").value.trim().toLowerCase();
+  $("find").style.display = $("tabs").style.display = sorting ? "none" : "";
+  $("gripcol").hidden = !sorting;
+  $("sort").textContent = sorting ? "✓" : "⇅";
+  $("sort").setAttribute("aria-label", sorting ? "Done" : "Change order");
+  $("sort").setAttribute("aria-pressed", sorting);
   const tabs = [["all", "All " + quotes.length], ["left", "To come " + left.length], ["shown", "Shown " + (quotes.length - left.length)]];
   $("tabs").replaceChildren(...tabs.map(([key, text]) => {
     const b = el("button", { textContent: text, onclick() { tab = key; table(true); } });
     b.setAttribute("aria-pressed", tab === key);
     return b;
   }));
-  const rows = quotes.map((q, i) => [q, i + 1]).filter(([q]) =>
+  const rows = quotes.map((q, i) => [q, i + 1]).filter(([q]) => sorting ||
     (tab === "all" || waiting.has(q.id) === (tab === "left")) && q.text.toLowerCase().includes(word));
   $("rows").replaceChildren(...rows.map(([q, n], i) => {
     const tr = el("tr", { className: (enter ? "in " : "") + (q.id === now ? "isnow" : "") });
     tr.style.setProperty("--i", Math.min(i, 12));
-    tr.append(el("td", { innerHTML: node(q.id, !waiting.has(q.id)) }), el("td", { className: "n", textContent: n }),
-      el("td", {}, el("button", { className: "q", textContent: q.text, onclick: () => edit(q) })));
+    tr.dataset.id = q.id;
+    tr.append(el("td", { className: "c1", innerHTML: node(q.id, colour(q.id), !waiting.has(q.id), waiting.has(q.id) ? "Still to come" : "Shown") }), el("td", { className: "n c2", textContent: n }),
+      el("td", {}, el("button", { className: "q", textContent: sorting && q.text.length > 60 ? q.text.slice(0, 58) + "…" : q.text, onclick: () => sorting || edit(q) })));
+    if (sorting) tr.append(el("td", { className: "c3" }, grip(tr, q)));
     return tr;
   }));
-  $("none").textContent = rows.length ? "Tap a quote to change it. A filled shape means it has been shown this round." : "Nothing here.";
+  $("none").textContent = sorting ? "Drag ⋮⋮ to move a quote. This only changes the table, quotes still come up at random." : rows.length ? "Tap a quote to change it. A filled shape has been shown this round." : "Nothing here.";
+}
+function grip(tr, q) {
+  const g = el("button", { className: "grip", textContent: "⋮⋮" });
+  g.setAttribute("aria-label", "Move. Use the arrow keys or drag");
+  const place = () => [...$("rows").children].indexOf(tr);
+  g.onkeydown = e => {
+    const by = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+    if (!by) return;
+    e.preventDefault(); const to = place() + by;
+    if (to < 0 || to >= S.q.quotes.length) return;
+    Native.move(q.id, to); refresh(); $("rows").children[to].querySelector(".grip").focus();
+  };
+  g.onpointerdown = e => { g.setPointerCapture(e.pointerId); tr.classList.add("moving"); };
+  g.onpointermove = e => {
+    if (!tr.classList.contains("moving")) return;
+    if (e.clientY < 80) scrollBy(0, -12); else if (e.clientY > innerHeight - 110) scrollBy(0, 12);
+    // The other rows step aside; moving this one would end the drag.
+    const middle = r => { const b = r.getBoundingClientRect(); return b.top + b.height / 2; };
+    for (let r; (r = tr.nextElementSibling) && middle(r) < e.clientY; ) tr.before(r);
+    for (let r; (r = tr.previousElementSibling) && middle(r) > e.clientY; ) tr.after(r);
+  };
+  g.onpointerup = g.onpointercancel = () => { if (!tr.classList.contains("moving")) return; tr.classList.remove("moving"); Native.move(q.id, place()); refresh(); };
+  return g;
+}
+
+function phone(lock) {
+  const q = S.q.quotes.find(q => q.id === S.q.now), text = q ? marked(q) : "Your quote", size = q ? q.text.length : 10, on = !lock || S.lock;
+  const small = size > 260 ? 5.2 : size > 130 ? 6.6 : 9, time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/ ?[ap]m/i, "");
+  const apps = [0, 1, 2, 3].map(i => shape(i, 29 + i * 28, 254, 6, COLOURS[i], false)).join("");
+  return `<svg viewBox="0 0 142 280" aria-hidden="true"><rect x="1" y="1" width="140" height="278" rx="20" fill="${lock ? "#e9e0cd" : "#0f1115aa"}" stroke="#ffffff3a"/>${lock ? Array.from({ length: 21 }, (_, i) => `<path d="M2 ${20 + i * 12}h138" stroke="#7a8fc4" opacity=".25"/>`).join("") : sky(45, 9, 142, 280)}
+    ${lock ? `<text x="71" y="62" text-anchor="middle" style="fill:#111" font-family="Plex" font-size="28">${time}</text>`
+      : `<rect x="10" y="40" width="122" height="150" rx="13" fill="#fff" opacity="${[.94, .7, .4][S.clear]}"/>${shape(0, 71, 181, 4, "#111111", true)}${apps}`}
+    <foreignObject x="${lock ? 12 : 18}" y="${lock ? 82 : 46}" width="${lock ? 118 : 106}" height="${lock ? 130 : 126}" opacity="${on ? 1 : .3}"><div class="in-t" xmlns="http://www.w3.org/1999/xhtml" style="font-size:${small}px;--m:${markColour(q ? q.id : 0)}"><div>${text}</div></div></foreignObject></svg>`;
+}
+function screens(enter) {
+  const mk = (lock, label, state, act) => { const b = el("button", { className: "phone" + (enter ? " in" : ""), innerHTML: phone(lock), onclick: act }); b.append(el("span", { textContent: label, className: state ? "on" : "" })); return b; };
+  $("phones").replaceChildren(mk(false, "Home", false, addWidget), mk(true, S.lock ? "Lock ✓" : "Lock: off", S.lock, lock));
+  const rows = [
+    ["Home screen", "Adds a quote widget you can resize", "Add", false, addWidget],
+    ["Lock screen", S.lock ? "Your quote is on it" : "Draws the quote on your lock picture", S.lock ? "On" : "Off", S.lock, lock],
+    ["Background", "What sits behind the lock screen quote", S.photo ? "My picture" : "Notebook", false, background],
+    ["Highlighter", "Which words are marked", S.markAll ? "Every word" : "Key words", false, () => choose("Highlighter", [[false, "Only the words I pick"], [true, "Every word"]], S.markAll, v => Native.markAll(v))],
+    ["Quote font", "On both screens", FONTS[S.font][1], false, font],
+    ["See-through", "How much picture shows behind the words", CLEAR[S.clear], false, () => choose("See-through", CLEAR.map((t, i) => [i, t]), S.clear, i => Native.clear(i))],
+    ["New quote", "How often it changes by itself", everyText(S.minutes), false, () => choose("How often", EVERY.map(([m]) => [m, everyText(m)]), S.minutes, m => Native.minutes(m))],
+    ["Animation", "Sparkles, glow and finger trails", S.motion[0].toUpperCase() + S.motion.slice(1), false, motion]];
+  $("sets").replaceChildren(...rows.map(([name, about, value, on, act], i) => {
+    const b = el("button", { className: "set" + (enter ? " in" : ""), innerHTML: node(i, colour(i), on), onclick: act });
+    b.style.setProperty("--i", i + 1);
+    b.append(el("span", {}, name, el("small", { textContent: about })), el("b", { textContent: value }));
+    return b;
+  }));
+}
+function font() {
+  choose("Quote font", FONTS.map((f, i) => [i, f[1]]), S.font, i => Native.font(i));
+  $("sheet").querySelectorAll(".opt").forEach((b, i) => { b.style.fontFamily = FONTS[i][0]; b.style.fontSize = "19px"; });
+}
+const addWidget = () => Native.addWidget();
+function lock() {
+  if (S.lock) { Native.lock(false); return refresh(); }
+  sheet("Lock screen", el("p", { textContent: "This replaces your lock screen picture, and the app can't bring the old one back. Make sure you have it saved.", style: "margin:4px 0 0" }),
+    el("div", { className: "row" }, el("button", { className: "pill main", textContent: "Turn on", onclick() { Native.lock(true); shut(); refresh(); } }), el("button", { className: "pill", textContent: "Not now", onclick: shut })));
+}
+function background() {
+  sheet("Background", option(S.photo, 3, S.photo ? "Choose another picture" : "Choose my own picture", () => { shut(); Native.pickPhoto(); }), option(!S.photo, 0, "Notebook paper", () => { shut(); Native.paper(); }));
 }
 
 function sheet(title, ...kids) {
-  $("sheet").replaceChildren(el("h2", { textContent: title }), ...kids);
+  $("sheet").replaceChildren(el("h2", {}, el("i", { textContent: "✦" }), title), ...kids);
   $("shade").classList.add("on");
 }
 function shut() { $("shade").classList.remove("on"); draft = null; }
 /** Leaving with unsaved words asks first. */
 function leave() {
-  if (draft && draft.area.value !== draft.from) {
-    if (draft.asked) return shut();
+  if (draft && draft.changed() && !draft.asked) {
     draft.asked = true;
     draft.discard.textContent = "Discard changes?";
     draft.discard.classList.add("no");
-    return;
-  }
-  shut();
+  } else shut();
 }
-window.goBack = () => { const open = $("shade").classList.contains("on"); if (open) leave(); return open; };
+window.goBack = () => {
+  if ($("shade").classList.contains("on")) { leave(); return true; }
+  if (sorting) { sorting = false; refresh(); return true; }
+  if (page) { go(0); return true; }
+  return false;
+};
 $("shade").onclick = e => { if (e.target === $("shade")) leave(); };
 
-function editor(text, save) {
+function editor(q, save) {
+  const text = q.text, first = JSON.stringify(q.hl || []);
+  let marks = JSON.parse(first), was = text;
+  const words = el("div", { className: "words" }), tip = el("p", { className: "hint", textContent: "Tap words to highlight them" });
+  words.style.setProperty("--m", markColour(q.id));
+  const paint = () => {
+    const list = area.value.match(/\S+/g) || [];
+    tip.hidden = !list.length;
+    words.replaceChildren(...list.flatMap((w, i) => {
+      const b = el("button", { textContent: w, onclick() { marks = marks.includes(i) ? marks.filter(x => x !== i) : [...marks, i].sort((a, b) => a - b); b.setAttribute("aria-pressed", marks.includes(i)); } });
+      b.setAttribute("aria-pressed", marks.includes(i));
+      return [b, " "];
+    }));
+  };
   const area = el("textarea", { value: text, placeholder: "Write your quote" });
   area.setAttribute("aria-label", "Quote");
-  const grow = () => { area.style.height = "auto"; area.style.height = area.scrollHeight + 2 + "px"; };
-  const saveB = el("button", { className: "pill main", textContent: "Save", onclick() { if (area.value.trim()) { save(area.value); shut(); refresh(); } else area.focus(); } });
+  const grow = () => { if (area.value !== was) { marks = moveMarks(was, area.value, marks); was = area.value; } paint(); area.style.height = "auto"; area.style.height = area.scrollHeight + 2 + "px"; };
+  const saveB = el("button", { className: "pill main", textContent: "Save", onclick() { if (area.value.trim()) { save(area.value, JSON.stringify(marks)); shut(); refresh(); } else area.focus(); } });
   const discard = el("button", { className: "pill", textContent: "Discard", onclick: shut });
   area.oninput = grow;
-  draft = { area, from: text, discard };
-  return { area, grow, saveB, discard };
+  const changed = () => area.value !== text || JSON.stringify(marks) !== first;
+  draft = { changed, discard };
+  return { area, grow, saveB, discard, words, tip, changed, marks: () => JSON.stringify(marks) };
 }
-
 function edit(q) {
-  const e = editor(q.text, text => Native.edit(q.id, text));
+  const e = editor(q, (text, marks) => Native.edit(q.id, text, marks));
   const del = el("button", { className: "pill no", textContent: "✕ Delete", onclick() {
     if (del.sure) { Native.remove(q.id); shut(); refresh(); } else { del.sure = true; del.textContent = "Sure?"; }
   } });
-  const show = el("button", { className: "pill", textContent: "Show now", onclick() {
-    if (e.area.value !== q.text) { if (!e.area.value.trim()) return e.area.focus(); Native.edit(q.id, e.area.value); }
+  const show = el("button", { className: "pill", textContent: "✦ Show now", onclick() {
+    if (e.changed()) { if (!e.area.value.trim()) return e.area.focus(); Native.edit(q.id, e.area.value, e.marks()); }
     Native.show(q.id); shut(); refresh();
   } });
   const olds = q.old.map(text => el("div", { className: "old" }, text, el("button", { textContent: "⟲ Use this again", onclick() { e.area.value = text; e.grow(); e.area.scrollIntoView(); } })));
-  sheet("Edit quote", e.area, el("div", { className: "row" }, e.saveB, e.discard), el("div", { className: "row" }, show, del),
+  sheet("Quote " + (S.q.quotes.findIndex(x => x.id === q.id) + 1), e.area, e.tip, e.words, el("div", { className: "row" }, e.saveB, e.discard), el("div", { className: "row" }, show, del),
     ...(olds.length ? [el("p", { className: "hint", textContent: "Earlier versions" }), ...olds] : []));
   e.grow();
 }
-
-function choose(title, options, chosen, pick) {
-  sheet(title, ...options.map(([value, text]) => {
-    const r = el("input", { type: "radio", name: "o", checked: value === chosen, onchange() { pick(value); shut(); refresh(); } });
-    return el("label", { className: "opt" }, r, text);
-  }), el("div", { className: "row" }, el("button", { className: "pill", textContent: "Close", onclick: shut })));
+function add() {
+  const e = editor({ id: S.q.nextId, text: "", hl: [] }, (text, marks) => Native.add(text, marks));
+  sheet("New quote", e.area, e.tip, e.words, el("div", { className: "row" }, e.saveB, e.discard)); e.grow(); e.area.focus();
 }
 
-function sparks(button) {
-  if (!["normal", "extra"].includes(S.motion) || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  const b = button.getBoundingClientRect(), n = S.motion === "extra" ? 18 : 9;
-  for (let i = 0; i < n; i++) {
-    const a = i / n * 2 * Math.PI, d = 45 + Math.random() * 40;
-    const s = el("span", { className: "spark", textContent: i % 2 ? "✦" : "★" });
-    s.setAttribute("aria-hidden", "true");
-    s.style.cssText = `left:${b.x + b.width / 2}px;top:${b.y + b.height / 2}px;color:${COLOURS[i % 6]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px`;
-    document.body.append(s);
-    setTimeout(() => s.remove(), 760);
-  }
+function option(chosen, i, text, act) {
+  const b = el("button", { className: "opt", innerHTML: node(i, COLOURS[i % 6], chosen), onclick: act });
+  b.append(text); b.setAttribute("aria-pressed", chosen);
+  return b;
+}
+const options = (list, chosen, pick) => list.map(([value, text], i) => option(value === chosen, i, text, () => pick(value)));
+const closeRow = () => el("div", { className: "row" }, el("button", { className: "pill", textContent: "Close", onclick: shut }));
+function choose(title, list, chosen, pick) { sheet(title, ...options(list, chosen, v => { pick(v); shut(); refresh(); }), closeRow()); }
+function motion() {
+  const lively = ["normal", "extra"].includes(S.motion);
+  sheet("Animation", ...options([["none", "No animation"], ["little", "Little"], ["normal", "Normal"], ["extra", "Extra"]], S.motion, m => { Native.motion(m); refresh(); motion(); }),
+    ...(lively ? [el("h2", { textContent: "When you touch" }), ...options([["none", "None"], ["tap", "Tap glow"], ["trail", "Tap + star trail"]], S.finger, f => { Native.finger(f); refresh(); motion(); })] : []), closeRow());
 }
 
-$("next").onclick = () => { Native.next(); refresh(); sparks($("next")); $("now").className = ""; void $("now").offsetWidth; $("now").className = "in"; };
-$("add").onclick = () => { const e = editor("", text => Native.add(text)); sheet("New quote", e.area, el("div", { className: "row" }, e.saveB, e.discard)); e.grow(); e.area.focus(); };
-$("widget").onclick = () => Native.addWidget();
-$("lock").onclick = () => { Native.lock(!S.lock); refresh(); };
-$("photo").onclick = () => Native.pickPhoto();
-$("sky2").onclick = () => Native.sky();
-$("every").onclick = () => choose("How often", EVERY.map(([m]) => [m, everyText(m)]), S.minutes, m => Native.minutes(m));
-$("motion").onclick = () => choose("Animation", [["none", "No animation"], ["little", "Little"], ["normal", "Normal"], ["extra", "Extra"]], S.motion, m => Native.motion(m));
+let live = 0;
+function spark(x, y, dx, dy, size, ms, i) {
+  if (live >= (S.motion === "extra" ? 40 : 22)) return;
+  live++;
+  const s = el("span", { className: "spark", textContent: i % 2 ? "✦" : "★" });
+  s.setAttribute("aria-hidden", "true");
+  s.style.cssText = `left:${x - size / 2}px;top:${y - size}px;font-size:${size}px;color:${COLOURS[i % 6]};--x:${dx}px;--y:${dy}px;--t:${ms}ms`;
+  document.body.append(s);
+  setTimeout(() => { s.remove(); live--; }, ms);
+}
+function burst(x, y, n) {
+  if (!lively()) return;
+  for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, d = 60 + Math.random() * 45; spark(x, y, Math.cos(a) * d, Math.sin(a) * d, 15, 750, i); }
+}
+let last = 0, start = null, trail = 0;
+addEventListener("pointerdown", e => {
+  if (!lively() || S.finger === "none") return;
+  const r = el("i", { className: "ring" }); r.style.left = e.clientX + "px"; r.style.top = e.clientY + "px";
+  document.body.append(r); setTimeout(() => r.remove(), 600);
+  const n = S.motion === "extra" ? 6 : 3;
+  for (let i = 0; i < n; i++) { const a = i / n * 6.28 + .5; spark(e.clientX, e.clientY, Math.cos(a) * 26, Math.sin(a) * 26, 10, 600, i * 2 + 1); }
+}, { passive: true });
+addEventListener("touchstart", e => {
+  const t = e.touches[0];
+  start = e.touches.length === 1 && !sorting && !$("shade").classList.contains("on") && !e.target.closest("input") ? [t.clientX, t.clientY] : null;
+}, { passive: true });
+addEventListener("touchmove", e => {
+  if (!lively() || S.finger !== "trail") return;
+  const x = S.motion === "extra", t = e.touches[0];
+  if (performance.now() - last < (x ? 22 : 40)) return;
+  last = performance.now();
+  spark(t.clientX, t.clientY, Math.random() * 20 - 10, 24, 9 + Math.random() * 6, x ? 900 : 650, trail++);
+}, { passive: true });
+addEventListener("touchend", e => {
+  if (!start) return;
+  const t = e.changedTouches[0], dx = t.clientX - start[0], dy = t.clientY - start[1];
+  start = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) go(page + (dx < 0 ? 1 : -1));
+}, { passive: true });
+
+$("add").onclick = add;
+$("sort").onclick = () => { sorting = !sorting; refresh(true); };
 $("find").oninput = () => table(false);
-
-let seed = 7;
-const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-$("sky").innerHTML = Array.from({ length: 90 }, () => `<circle cx="${rnd() * 100}%" cy="${rnd() * 100}%" r="${.4 + rnd() * .9}" fill="#fff" opacity="${.1 + rnd() * .35}"${rnd() < .2 ? ` class="tw" style="animation-delay:-${rnd() * 4}s"` : ""}/>`).join("");
+document.querySelectorAll("[data-motionbtn]").forEach(b => b.onclick = motion);
+$("sky").innerHTML = sky(90, 7, 100, 100, "%");
 refresh(true);
 </script>
 </body>

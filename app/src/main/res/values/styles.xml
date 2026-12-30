@@ -4,5 +4,15 @@
         <item name="android:statusBarColor">@color/night</item>
         <item name="android:navigationBarColor">@color/night</item>
     </style>
+    <style name="Quote">
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">#111111</item>
+        <item name="android:lineSpacingMultiplier">1.1</item>
+        <item name="android:text">Your quote shows here</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">8sp</item>
+        <item name="android:autoSizeMaxTextSize">28sp</item>
+        <item name="android:autoSizeStepGranularity">0.5sp</item>
+    </style>
     <color name="night">#0F1115</color>
 </resources>

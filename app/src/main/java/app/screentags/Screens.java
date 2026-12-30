@@ -23,7 +23,7 @@ final class Screens {
         if (!new Settings(c).lockScreen()) return true;
         try {
             Point size = size(c);
-            Bitmap picture = LockPicture.draw(c, size.x, size.y, new Quotes(c).nowText());
+            Bitmap picture = LockPicture.draw(c, size.x, size.y, new Quotes(c).now());
             WallpaperManager.getInstance(c).setBitmap(picture, null, true, WallpaperManager.FLAG_LOCK);
             picture.recycle();
             return true;

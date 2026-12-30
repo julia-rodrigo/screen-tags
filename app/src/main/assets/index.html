@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Screen Tags</title>
+<style>
+:root{--ink:#f6f1e7;--mute:#9a9ca5;--line:#ffffff14;--gold:#e9a23b;--mint:#8fb8a0;--mono:"IBM Plex Mono",ui-monospace,"Roboto Mono",monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0f1115;color:var(--ink);font:15px/1.45 "Space Grotesk",system-ui,sans-serif;padding:18px 18px 110px;overflow-x:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+h1{font-size:20px;margin:0;flex:1}
+h2{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:30px 0 10px}
+header{display:flex;align-items:center;gap:8px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.round{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);color:var(--gold);font-size:18px}
+.pill{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #ffffff2b;white-space:nowrap}
+.pill.main{background:var(--gold);border-color:var(--gold);color:#17130a;font-weight:600}
+.pill.no{color:#f4a6c6}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hint{color:var(--mute);font-size:13px;margin:8px 0 0}
+#now{font-size:18px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 14px}
+.tabs{display:flex;gap:18px;margin:4px 0 6px}
+.tabs button{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);min-height:44px;border-bottom:2px solid transparent}
+.tabs [aria-pressed=true]{color:var(--ink);border-color:var(--gold)}
+input,textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:none;border:0;border-bottom:1px solid #ffffff2b;border-radius:0;padding:10px 0;outline-offset:6px}
+textarea{resize:none;overflow:hidden;line-height:1.5;display:block}
+::placeholder{color:var(--mute)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font:600 11px var(--mono);color:var(--mute);text-align:left;padding:8px 0}
+th:first-child,td:first-child{width:36px}th:nth-child(2),td:nth-child(2){width:32px}
+td{vertical-align:top;padding:9px 0}
+td:first-child{position:relative}
+td:first-child:before{content:"";position:absolute;left:10px;top:0;bottom:0;width:1px;background:#ffffff1f}
+td svg{position:relative;display:block;margin-top:1px;background:#0f1115;border-radius:50%}
+.n{font:13px/22px var(--mono);color:var(--mute)}
+.q{text-align:left;width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.isnow .q{color:var(--gold)}
+#shade{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:5}
+#shade.on{display:flex}
+#sheet{background:#171a21;border-radius:22px 22px 0 0;padding:20px 18px 28px;width:100%;max-height:88vh;overflow:auto}
+#sheet h2{margin-top:0}
+#sheet .row{margin-top:18px}
+.old{margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mute);font-size:14px}
+.old button{color:var(--gold);min-height:40px;display:block}
+label.opt{display:flex;gap:12px;align-items:center;min-height:46px}
+input[type=radio]{accent-color:var(--gold);width:20px;height:20px;margin:0;flex:none}
+#add{position:fixed;right:18px;bottom:22px;box-shadow:0 4px 18px #0009}
+.spark{position:fixed;pointer-events:none;z-index:9;animation:fly .75s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(120deg);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes tw{50%{opacity:.05}}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+[data-motion=little] .in,[data-motion=little] #sheet{animation:fade .3s}
+[data-motion=normal] .in,[data-motion=extra] .in{animation:rise .5s both;animation-delay:calc(var(--i,0)*40ms)}
+[data-motion=normal] #sheet,[data-motion=extra] #sheet{animation:rise .25s}
+[data-motion=normal] .tw{animation:tw 4.5s infinite}[data-motion=extra] .tw{animation:tw 2.6s infinite}
+[data-motion=extra] #sky{animation:drift 9s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<body>
+<svg id="sky" aria-hidden="true"></svg>
+<header><h1>Screen Tags</h1><button class="round" id="motion" aria-label="Animation">✧</button></header>
+<main>
+  <h2>On your screens now</h2>
+  <p id="now"></p>
+  <div class="row"><button class="pill main" id="next">✦ Next quote</button></div>
+  <p class="hint" id="progress"></p>
+
+  <h2>Where it shows</h2>
+  <div class="row"><button class="pill" id="widget">Add to home screen</button><button class="pill" id="lock"></button></div>
+  <div class="row" id="lockmore" style="margin-top:10px"><button class="pill" id="photo">Choose picture</button><button class="pill" id="sky2">Use starry sky</button></div>
+  <p class="hint" id="lockhint"></p>
+  <div class="row" style="margin-top:10px"><button class="pill" id="every"></button></div>
+
+  <h2>All quotes</h2>
+  <input id="find" type="search" placeholder="Find a quote" aria-label="Find a quote">
+  <div class="tabs" id="tabs"></div>
+  <table><thead><tr><th><span style="position:absolute;opacity:0">Shown</span></th><th>#</th><th>Quote</th></tr></thead><tbody id="rows"></tbody></table>
+  <p class="hint" id="none"></p>
+</main>
+<button class="pill main" id="add">+ Add quote</button>
+<div id="shade"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const COLOURS = ["#e9a23b", "#f4a6c6", "#b9a4ff", "#7fb6ff", "#8fb8a0", "#f5d76e"];
+const EVERY = [[15, "15 minutes"], [30, "30 minutes"], [60, "hour"], [180, "3 hours"], [720, "12 hours"], [1440, "day"], [0, null]];
+const SHAPES = ["M11 2l2.6 6.4 6.4 2.6-6.4 2.6L11 20l-2.6-6.4L2 11l6.4-2.6z", "M11 4l7.5 13.5h-15z", "M11 2.5l8.5 8.5-8.5 8.5L2.5 11z", "M4 4h14v14H4z", "M11 3a8 8 0 1 0 .01 0z"];
+let S, tab = "all", draft = null;
+
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const everyText = m => { const e = EVERY.find(x => x[0] === m); return e && e[1] ? "New quote every " + e[1] : "New quote only when I tap ✦"; };
+
+function node(id, shown) {
+  const c = shown ? "#8fb8a0" : COLOURS[id % 6];
+  return `<svg width="22" height="22" viewBox="0 0 22 22" role="img" aria-label="${shown ? "Shown" : "Still to come"}"><path d="${SHAPES[id % 5]}" fill="${shown ? c : "none"}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>${shown ? '<path d="M8 11.3l2.2 2.2 4-4.4" fill="none" stroke="#0f1115" stroke-width="1.8"/>' : ""}</svg>`;
+}
+
+function refresh(enter) {
+  S = JSON.parse(Native.state());
+  const { quotes, left, now } = S.q, current = quotes.find(q => q.id === now);
+  document.body.dataset.motion = S.motion;
+  $("now").textContent = current ? current.text : "No quotes yet. Add your first one.";
+  $("next").disabled = quotes.length < 2;
+  $("next").style.opacity = quotes.length < 2 ? .4 : 1;
+  $("progress").textContent = !quotes.length ? "" : left.length
+    ? `${quotes.length - left.length} of ${quotes.length} shown this round. The rest come in random order before any repeats.`
+    : `All ${quotes.length} shown. The next one starts a freshly shuffled round.`;
+  $("lock").textContent = S.lock ? "Lock screen: on" : "Put on lock screen";
+  $("lock").style.borderColor = S.lock ? "var(--mint)" : "";
+  $("lockmore").style.display = S.lock ? "" : "none";
+  $("sky2").style.display = S.photo ? "" : "none";
+  $("lockhint").textContent = S.lock ? (S.photo ? "The quote is drawn on your picture." : "The quote is drawn on a starry sky. Choose a picture to use your own.") : "This replaces your lock screen picture. You can choose which picture goes behind the quote.";
+  $("every").textContent = everyText(S.minutes);
+  table(enter === true);
+}
+
+function table(enter) {
+  const { quotes, left, now } = S.q, waiting = new Set(left), word = $("find").value.trim().toLowerCase();
+  const tabs = [["all", "All " + quotes.length], ["left", "To come " + left.length], ["shown", "Shown " + (quotes.length - left.length)]];
+  $("tabs").replaceChildren(...tabs.map(([key, text]) => {
+    const b = el("button", { textContent: text, onclick() { tab = key; table(true); } });
+    b.setAttribute("aria-pressed", tab === key);
+    return b;
+  }));
+  const rows = quotes.map((q, i) => [q, i + 1]).filter(([q]) =>
+    (tab === "all" || waiting.has(q.id) === (tab === "left")) && q.text.toLowerCase().includes(word));
+  $("rows").replaceChildren(...rows.map(([q, n], i) => {
+    const tr = el("tr", { className: (enter ? "in " : "") + (q.id === now ? "isnow" : "") });
+    tr.style.setProperty("--i", Math.min(i, 12));
+    tr.append(el("td", { innerHTML: node(q.id, !waiting.has(q.id)) }), el("td", { className: "n", textContent: n }),
+      el("td", {}, el("button", { className: "q", textContent: q.text, onclick: () => edit(q) })));
+    return tr;
+  }));
+  $("none").textContent = rows.length ? "Tap a quote to change it. A filled shape means it has been shown this round." : "Nothing here.";
+}
+
+function sheet(title, ...kids) {
+  $("sheet").replaceChildren(el("h2", { textContent: title }), ...kids);
+  $("shade").classList.add("on");
+}
+function shut() { $("shade").classList.remove("on"); draft = null; }
+/** Leaving with unsaved words asks first. */
+function leave() {
+  if (draft && draft.area.value !== draft.from) {
+    if (draft.asked) return shut();
+    draft.asked = true;
+    draft.discard.textContent = "Discard changes?";
+    draft.discard.classList.add("no");
+    return;
+  }
+  shut();
+}
+window.goBack = () => { const open = $("shade").classList.contains("on"); if (open) leave(); return open; };
+$("shade").onclick = e => { if (e.target === $("shade")) leave(); };
+
+function editor(text, save) {
+  const area = el("textarea", { value: text, placeholder: "Write your quote" });
+  area.setAttribute("aria-label", "Quote");
+  const grow = () => { area.style.height = "auto"; area.style.height = area.scrollHeight + 2 + "px"; };
+  const saveB = el("button", { className: "pill main", textContent: "Save", onclick() { if (area.value.trim()) { save(area.value); shut(); refresh(); } else area.focus(); } });
+  const discard = el("button", { className: "pill", textContent: "Discard", onclick: shut });
+  area.oninput = grow;
+  draft = { area, from: text, discard };
+  return { area, grow, saveB, discard };
+}
+
+function edit(q) {
+  const e = editor(q.text, text => Native.edit(q.id, text));
+  const del = el("button", { className: "pill no", textContent: "✕ Delete", onclick() {
+    if (del.sure) { Native.remove(q.id); shut(); refresh(); } else { del.sure = true; del.textContent = "Sure?"; }
+  } });
+  const show = el("button", { className: "pill", textContent: "Show now", onclick() {
+    if (e.area.value !== q.text) { if (!e.area.value.trim()) return e.area.focus(); Native.edit(q.id, e.area.value); }
+    Native.show(q.id); shut(); refresh();
+  } });
+  const olds = q.old.map(text => el("div", { className: "old" }, text, el("button", { textContent: "⟲ Use this again", onclick() { e.area.value = text; e.grow(); e.area.scrollIntoView(); } })));
+  sheet("Edit quote", e.area, el("div", { className: "row" }, e.saveB, e.discard), el("div", { className: "row" }, show, del),
+    ...(olds.length ? [el("p", { className: "hint", textContent: "Earlier versions" }), ...olds] : []));
+  e.grow();
+}
+
+function choose(title, options, chosen, pick) {
+  sheet(title, ...options.map(([value, text]) => {
+    const r = el("input", { type: "radio", name: "o", checked: value === chosen, onchange() { pick(value); shut(); refresh(); } });
+    return el("label", { className: "opt" }, r, text);
+  }), el("div", { className: "row" }, el("button", { className: "pill", textContent: "Close", onclick: shut })));
+}
+
+function sparks(button) {
+  if (!["normal", "extra"].includes(S.motion) || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const b = button.getBoundingClientRect(), n = S.motion === "extra" ? 18 : 9;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * 2 * Math.PI, d = 45 + Math.random() * 40;
+    const s = el("span", { className: "spark", textContent: i % 2 ? "✦" : "★" });
+    s.setAttribute("aria-hidden", "true");
+    s.style.cssText = `left:${b.x + b.width / 2}px;top:${b.y + b.height / 2}px;color:${COLOURS[i % 6]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px`;
+    document.body.append(s);
+    setTimeout(() => s.remove(), 760);
+  }
+}
+
+$("next").onclick = () => { Native.next(); refresh(); sparks($("next")); $("now").className = ""; void $("now").offsetWidth; $("now").className = "in"; };
+$("add").onclick = () => { const e = editor("", text => Native.add(text)); sheet("New quote", e.area, el("div", { className: "row" }, e.saveB, e.discard)); e.grow(); e.area.focus(); };
+$("widget").onclick = () => Native.addWidget();
+$("lock").onclick = () => { Native.lock(!S.lock); refresh(); };
+$("photo").onclick = () => Native.pickPhoto();
+$("sky2").onclick = () => Native.sky();
+$("every").onclick = () => choose("How often", EVERY.map(([m]) => [m, everyText(m)]), S.minutes, m => Native.minutes(m));
+$("motion").onclick = () => choose("Animation", [["none", "No animation"], ["little", "Little"], ["normal", "Normal"], ["extra", "Extra"]], S.motion, m => Native.motion(m));
+$("find").oninput = () => table(false);
+
+let seed = 7;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+$("sky").innerHTML = Array.from({ length: 90 }, () => `<circle cx="${rnd() * 100}%" cy="${rnd() * 100}%" r="${.4 + rnd() * .9}" fill="#fff" opacity="${.1 + rnd() * .35}"${rnd() < .2 ? ` class="tw" style="animation-delay:-${rnd() * 4}s"` : ""}/>`).join("");
+refresh(true);
+</script>
+</body>
+</html>

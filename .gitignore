@@ -1,0 +1,5 @@
+.gradle/
+build/
+local.properties
+# Personal: the starting quotes and the signing key stay out of a public repo
+private/

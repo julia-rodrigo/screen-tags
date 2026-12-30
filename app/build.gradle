@@ -1,0 +1,28 @@
+plugins { id "com.android.application" }
+
+// private/ is not in git: quotes.json (starting quotes) and screentags.keystore (signing key).
+def key = rootProject.file("private/screentags.keystore")
+
+android {
+    namespace "app.screentags"
+    compileSdk 35
+    defaultConfig {
+        applicationId "app.screentags"
+        minSdk 28
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        if (key.exists()) mine { storeFile key; storePassword "screentags"; keyAlias "screentags"; keyPassword "screentags" }
+    }
+    buildTypes { release { signingConfig key.exists() ? signingConfigs.mine : signingConfigs.debug } }
+    sourceSets { main { assets.srcDirs "src/main/assets", rootProject.file("private/assets") } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    testOptions { unitTests { includeAndroidResources = true } }
+}
+
+dependencies {
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.robolectric:robolectric:4.14.1"
+}

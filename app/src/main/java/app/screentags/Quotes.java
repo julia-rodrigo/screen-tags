@@ -33,10 +33,7 @@ final class Quotes {
 
     interface Change { void on(JSONObject s) throws JSONException; }
 
-    /** One quote to draw. marks: which words, counted from 0, are highlighted. */
-    record Quote(int id, String text, java.util.Set<Integer> marks) {}
-
-    /** quotes: [{id, text, hl: [word], old: [text]}], left: [id], now: id or 0, nextId, round. */
+    /** quotes: [{id, text, old: [text]}], left: [id], now: id or 0, nextId, round. */
     JSONObject read() {
         synchronized (LOCK) {
             try {
@@ -71,27 +68,20 @@ final class Quotes {
         prefs.edit().putString("state", s.toString()).commit();
     }
 
-    /**
-     * An app update can bring more starting quotes. Version 1 had 28, did not count them and had no
-     * highlights, so those are filled in for quotes that still have their first words.
-     */
+    /** An app update can bring more starting quotes. Version 1 had 28 and did not count them. */
     private boolean addNewStarters(JSONObject s) throws JSONException {
         JSONArray start = starters();
         int had = s.optInt("starters", 28);
         if (s.has("starters") && had >= start.length()) return false;
-        for (int i = 0; i < start.length(); i++) {
-            JSONObject starter = start.getJSONObject(i), mine = withText(s, starter.getString("t"));
-            if (mine != null && !mine.has("hl")) mine.put("hl", starter.getJSONArray("hl"));
-            if (mine == null && i >= had) addTo(s, starter.getString("t"), starter.getJSONArray("hl"));
-        }
+        for (int i = had; i < start.length(); i++) if (!hasText(s, start.getString(i))) addTo(s, start.getString(i));
         s.put("starters", Math.max(had, start.length()));
         return true;
     }
 
-    private static JSONObject withText(JSONObject s, String text) throws JSONException {
+    private static boolean hasText(JSONObject s, String text) throws JSONException {
         JSONArray all = s.getJSONArray("quotes");
-        for (int i = 0; i < all.length(); i++) if (all.getJSONObject(i).getString("text").equals(text)) return all.getJSONObject(i);
-        return null;
+        for (int i = 0; i < all.length(); i++) if (all.getJSONObject(i).getString("text").equals(text)) return true;
+        return false;
     }
 
     private JSONArray starters;
@@ -117,18 +107,15 @@ final class Quotes {
         JSONArray start = starters();
         JSONObject s = new JSONObject().put("quotes", new JSONArray()).put("left", new JSONArray())
                 .put("now", 0).put("nextId", 1).put("round", 0).put("starters", start.length());
-        for (int i = 0; i < start.length(); i++) {
-            addTo(s, start.getJSONObject(i).getString("t"), start.getJSONObject(i).getJSONArray("hl"));
-        }
+        for (int i = 0; i < start.length(); i++) addTo(s, start.getString(i));
         advance(s);
         return s;
     }
 
-    private static void addTo(JSONObject s, String text, JSONArray marks) throws JSONException {
+    private static void addTo(JSONObject s, String text) throws JSONException {
         int id = s.getInt("nextId");
         s.put("nextId", id + 1);
-        s.getJSONArray("quotes").put(new JSONObject().put("id", id).put("text", text)
-                .put("hl", marks).put("old", new JSONArray()));
+        s.getJSONArray("quotes").put(new JSONObject().put("id", id).put("text", text).put("old", new JSONArray()));
         // A random place in the bag, so a new quote still comes up in this round.
         List<Integer> left = ints(s.getJSONArray("left"));
         left.add(random.nextInt(left.size() + 1), id);
@@ -152,19 +139,17 @@ final class Quotes {
 
     void next() { change(Quotes::advance); }
 
-    void add(String text, JSONArray marks) {
+    void add(String text) {
         change(s -> {
-            addTo(s, text, marks);
+            addTo(s, text);
             if (s.getInt("now") == 0) advance(s);
         });
     }
 
-    void edit(int id, String text, JSONArray marks) {
+    void edit(int id, String text) {
         change(s -> {
             JSONObject q = find(s, id);
-            if (q == null) return;
-            q.put("hl", marks);
-            if (q.getString("text").equals(text)) return;
+            if (q == null || q.getString("text").equals(text)) return;
             JSONArray old = new JSONArray().put(q.getString("text"));
             JSONArray before = q.getJSONArray("old");
             for (int i = 0; i < before.length() && old.length() < KEEP_OLD; i++) old.put(before.get(i));
@@ -203,12 +188,10 @@ final class Quotes {
         });
     }
 
-    Quote now() {
+    String nowText() {
         try {
             JSONObject s = read(), q = find(s, s.getInt("now"));
-            if (q == null) return new Quote(0, "", java.util.Set.of());
-            JSONArray marks = q.optJSONArray("hl");
-            return new Quote(q.getInt("id"), q.getString("text"), new java.util.HashSet<>(ints(marks == null ? new JSONArray() : marks)));
+            return q == null ? "" : q.getString("text");
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }

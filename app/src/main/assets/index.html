@@ -38,10 +38,6 @@ h2 .sp{flex:1}
 #map{display:block;width:100%;max-width:440px;margin:0 auto;touch-action:pan-y;overflow:visible}
 #map text{text-anchor:middle;fill:var(--ink);font-family:var(--mono)}
 #map [role=button]{cursor:pointer;outline-offset:2px}
-mark{background:var(--m,#f6f1e72e);color:inherit;border-radius:.2em;padding:0 .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.words{font-size:17px;line-height:1.9;margin-top:4px}
-.words button{padding:3px 4px;border-radius:5px}
-.words [aria-pressed=true]{background:#f6f1e73d}
 #now{font-size:19px;font-family:var(--quote);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;max-width:520px;margin:6px auto 0;width:100%;display:block}
 /* table */
 .tabs{display:flex;gap:20px;margin:4px 0 6px}
@@ -159,27 +155,6 @@ const seeded = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 const lively = () => ["normal", "extra"].includes(S.motion) && !still();
 
-/** The quote as safe HTML, with its highlighted words marked. */
-function marked(q) {
-  const hl = new Set(q.hl), out = [];
-  let i = 0, open = false;
-  for (const part of q.text.split(/(\s+)/)) {
-    if (!part) continue;
-    if (/^\s/.test(part)) { if (open && !(S.markAll || hl.has(i))) { out.push("</mark>"); open = false; } out.push(part); continue; }
-    if ((S.markAll || hl.has(i)) && !open) { out.push("<mark>"); open = true; }
-    out.push(esc(part)); i++;
-  }
-  return out.join("") + (open ? "</mark>" : "");
-}
-/** Highlights follow their words when the text around them changes. */
-function moveMarks(from, to, hl) {
-  const a = from.match(/\S+/g) || [], b = to.match(/\S+/g) || [];
-  let head = 0, tail = 0;
-  while (head < a.length && head < b.length && a[head] === b[head]) head++;
-  while (tail < a.length - head && tail < b.length - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++;
-  return hl.flatMap(i => i < head ? [i] : i >= a.length - tail ? [i + b.length - a.length] : a.length === b.length ? [i] : []);
-}
-
 /** One constellation shape: star, triangle, diamond, square or circle. */
 function shape(type, x, y, r, c, filled, more = "") {
   const p = pts => "M" + pts.map(([a, b]) => (x + a * r).toFixed(1) + " " + (y + b * r).toFixed(1)).join("L") + "z", k = .3;
@@ -248,7 +223,7 @@ function map(enter) {
     g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } };
   });
   const q = quotes.find(q => q.id === now);
-  if (q) $("now").innerHTML = marked(q); else $("now").textContent = "No quotes yet. Tap here to add your first one.";
+  if (q) $("now").textContent = q.text; else $("now").textContent = "No quotes yet. Tap here to add your first one.";
   $("now").onclick = () => q ? edit(q) : add();
   $("progress").textContent = !n ? "" : left.length ? "Each shape is a quote. Every one lights up before any repeats." : "Every quote has lit up. The next one starts a fresh random round.";
 }
@@ -310,13 +285,13 @@ function grip(tr, q) {
 }
 
 function phone(lock) {
-  const q = S.q.quotes.find(q => q.id === S.q.now), text = q ? marked(q) : "Your quote", size = q ? q.text.length : 10, on = !lock || S.lock;
+  const q = S.q.quotes.find(q => q.id === S.q.now), text = esc(q ? q.text : "Your quote"), size = q ? q.text.length : 10, on = !lock || S.lock;
   const small = size > 260 ? 5 : size > 130 ? 6 : 7, time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/ ?[ap]m/i, "");
   const apps = [0, 1, 2, 3].map(i => shape(i, 29 + i * 28, 254, 6, COLOURS[i], false)).join("");
   return `<svg viewBox="0 0 142 280" aria-hidden="true"><rect x="1" y="1" width="140" height="278" rx="20" fill="${lock ? "#e9e0cd" : "#0f1115aa"}" stroke="#ffffff3a"/>${lock ? Array.from({ length: 21 }, (_, i) => `<path d="M2 ${20 + i * 12}h138" stroke="#7a8fc4" opacity=".25"/>`).join("") : sky(45, 9, 142, 280)}
     ${lock ? `<text x="71" y="62" text-anchor="middle" style="fill:#111" font-family="Plex" font-size="28">${time}</text>`
       : `<rect x="10" y="40" width="122" height="150" rx="13" fill="#fff" opacity="${[.94, .7, .4][S.clear]}"/>${shape(0, 71, 181, 4, "#111111", true)}${apps}`}
-    <foreignObject x="${lock ? 12 : 18}" y="${lock ? 82 : 46}" width="${lock ? 118 : 106}" height="${lock ? 130 : 126}" opacity="${on ? 1 : .3}"><div class="in-t" xmlns="http://www.w3.org/1999/xhtml" style="font-size:${small}px;--m:#857c6c48"><div>${text}</div></div></foreignObject></svg>`;
+    <foreignObject x="${lock ? 12 : 18}" y="${lock ? 82 : 46}" width="${lock ? 118 : 106}" height="${lock ? 130 : 126}" opacity="${on ? 1 : .3}"><div class="in-t" xmlns="http://www.w3.org/1999/xhtml" style="font-size:${small}px"><div>${text}</div></div></foreignObject></svg>`;
 }
 function screens(enter) {
   const mk = (lock, label, state, act) => { const b = el("button", { className: "phone" + (enter ? " in" : ""), innerHTML: phone(lock), onclick: act }); b.append(el("span", { textContent: label, className: state ? "on" : "" })); return b; };
@@ -325,7 +300,6 @@ function screens(enter) {
     ["Home screen", "Adds a quote widget you can resize", "Add", false, addWidget],
     ["Lock screen", S.lock ? "Your quote is on it" : "Draws the quote on your lock picture", S.lock ? "On" : "Off", S.lock, lock],
     ["Background", "What sits behind the lock screen quote", S.photo ? "My picture" : "Notebook", false, background],
-    ["Highlighter", "Which words are marked", S.markAll ? "Every word" : "Key words", false, () => choose("Highlighter", [[false, "Only the words I pick"], [true, "Every word"]], S.markAll, v => Native.markAll(v))],
     ["Quote font", "On both screens", FONTS[S.font][1], false, font],
     ["See-through", "How much picture shows behind the words", CLEAR[S.clear], false, () => choose("See-through", CLEAR.map((t, i) => [i, t]), S.clear, i => Native.clear(i))],
     ["New quote", "How often it changes by itself", everyText(S.minutes), false, () => choose("How often", EVERY.map(([m]) => [m, everyText(m)]), S.minutes, m => Native.minutes(m))],
@@ -372,46 +346,34 @@ window.goBack = () => {
 };
 $("shade").onclick = e => { if (e.target === $("shade")) leave(); };
 
-function editor(q, save) {
-  const text = q.text, first = JSON.stringify(q.hl || []);
-  let marks = JSON.parse(first), was = text;
-  const words = el("div", { className: "words" }), tip = el("p", { className: "hint", textContent: "Tap words to highlight them" });
-  const paint = () => {
-    const list = area.value.match(/\S+/g) || [];
-    tip.hidden = !list.length;
-    words.replaceChildren(...list.flatMap((w, i) => {
-      const b = el("button", { textContent: w, onclick() { marks = marks.includes(i) ? marks.filter(x => x !== i) : [...marks, i].sort((a, b) => a - b); b.setAttribute("aria-pressed", marks.includes(i)); } });
-      b.setAttribute("aria-pressed", marks.includes(i));
-      return [b, " "];
-    }));
-  };
+function editor(text, save) {
   const area = el("textarea", { value: text, placeholder: "Write your quote" });
   area.setAttribute("aria-label", "Quote");
-  const grow = () => { if (area.value !== was) { marks = moveMarks(was, area.value, marks); was = area.value; } paint(); area.style.height = "auto"; area.style.height = area.scrollHeight + 2 + "px"; };
-  const saveB = el("button", { className: "pill main", textContent: "Save", onclick() { if (area.value.trim()) { save(area.value, JSON.stringify(marks)); shut(); refresh(); } else area.focus(); } });
+  const grow = () => { area.style.height = "auto"; area.style.height = area.scrollHeight + 2 + "px"; };
+  const saveB = el("button", { className: "pill main", textContent: "Save", onclick() { if (area.value.trim()) { save(area.value); shut(); refresh(); } else area.focus(); } });
   const discard = el("button", { className: "pill", textContent: "Discard", onclick: shut });
   area.oninput = grow;
-  const changed = () => area.value !== text || JSON.stringify(marks) !== first;
+  const changed = () => area.value !== text;
   draft = { changed, discard };
-  return { area, grow, saveB, discard, words, tip, changed, marks: () => JSON.stringify(marks) };
+  return { area, grow, saveB, discard, changed };
 }
 function edit(q) {
-  const e = editor(q, (text, marks) => Native.edit(q.id, text, marks));
+  const e = editor(q.text, text => Native.edit(q.id, text));
   const del = el("button", { className: "pill no", textContent: "✕ Delete", onclick() {
     if (del.sure) { Native.remove(q.id); shut(); refresh(); } else { del.sure = true; del.textContent = "Sure?"; }
   } });
   const show = el("button", { className: "pill", textContent: "✦ Show now", onclick() {
-    if (e.changed()) { if (!e.area.value.trim()) return e.area.focus(); Native.edit(q.id, e.area.value, e.marks()); }
+    if (e.changed()) { if (!e.area.value.trim()) return e.area.focus(); Native.edit(q.id, e.area.value); }
     Native.show(q.id); shut(); refresh();
   } });
   const olds = q.old.map(text => el("div", { className: "old" }, text, el("button", { textContent: "⟲ Use this again", onclick() { e.area.value = text; e.grow(); e.area.scrollIntoView(); } })));
-  sheet("Quote " + (S.q.quotes.findIndex(x => x.id === q.id) + 1), e.area, e.tip, e.words, el("div", { className: "row" }, e.saveB, e.discard), el("div", { className: "row" }, show, del),
+  sheet("Quote " + (S.q.quotes.findIndex(x => x.id === q.id) + 1), e.area, el("div", { className: "row" }, e.saveB, e.discard), el("div", { className: "row" }, show, del),
     ...(olds.length ? [el("p", { className: "hint", textContent: "Earlier versions" }), ...olds] : []));
   e.grow();
 }
 function add() {
-  const e = editor({ id: S.q.nextId, text: "", hl: [] }, (text, marks) => Native.add(text, marks));
-  sheet("New quote", e.area, e.tip, e.words, el("div", { className: "row" }, e.saveB, e.discard)); e.grow(); e.area.focus();
+  const e = editor("", text => Native.add(text));
+  sheet("New quote", e.area, el("div", { className: "row" }, e.saveB, e.discard)); e.grow(); e.area.focus();
 }
 
 function option(chosen, i, text, act) {

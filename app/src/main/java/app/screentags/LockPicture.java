@@ -16,7 +16,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
-/** The lock screen picture: the person's photo or notebook paper, with the quote in black and highlighter. */
+/** The lock screen picture: the person's photo or notebook paper, with the quote in black. */
 final class LockPicture {
     /** Between the date and the music player of a Samsung lock screen. */
     static final float TOP = 0.31f, BOTTOM = 0.67f;
@@ -41,12 +41,11 @@ final class LockPicture {
         if (!part.renameTo(photo(c))) throw new IOException("photo not saved");
     }
 
-    static Bitmap draw(Context c, int w, int h, Quotes.Quote quote) {
+    static Bitmap draw(Context c, int w, int h, String text) {
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(out);
         Bitmap photo = BitmapFactory.decodeFile(photo(c).getPath());
-        boolean paper = photo == null;
-        if (!paper) {
+        if (photo != null) {
             float s = Math.max((float) w / photo.getWidth(), (float) h / photo.getHeight());
             float pw = photo.getWidth() * s, ph = photo.getHeight() * s;
             canvas.drawBitmap(photo, null, new RectF((w - pw) / 2, (h - ph) / 2, (w + pw) / 2, (h + ph) / 2),
@@ -55,37 +54,18 @@ final class LockPicture {
         } else {
             paper(canvas, w, h);
         }
-        if (quote.text().isEmpty()) return out;
+        if (text.isEmpty()) return out;
 
-        Settings settings = new Settings(c);
-        StaticLayout layout = fit(c, quote.text(), w, h);
+        StaticLayout layout = fit(c, text, w, h);
         canvas.translate((w - layout.getWidth()) / 2f, h * TOP + (h * (BOTTOM - TOP) - layout.getHeight()) / 2f);
         TextPaint ink = layout.getPaint();
         // A soft light around the letters keeps black readable on a dark or busy picture.
-        ink.setShadowLayer(w * 0.022f, 0, 0, new int[] {230, 160, 80}[settings.clear()] << 24 | 0xFFFFFF);
+        ink.setShadowLayer(w * 0.022f, 0, 0, new int[] {230, 160, 80}[new Settings(c).clear()] << 24 | 0xFFFFFF);
         layout.draw(canvas);
         layout.draw(canvas);
         ink.clearShadowLayer();
-        highlight(canvas, layout, quote, settings, paper ? Marks.ON_LIGHT : Marks.ON_PICTURE);
         layout.draw(canvas);
         return out;
-    }
-
-    private static void highlight(Canvas canvas, StaticLayout l, Quotes.Quote quote, Settings settings, int colour) {
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(colour);
-        float size = l.getPaint().getTextSize();
-        for (int[] run : Marks.runs(quote, settings.markAll())) {
-            for (int line = l.getLineForOffset(run[0]); line <= l.getLineForOffset(run[1] - 1); line++) {
-                int from = Math.max(run[0], l.getLineStart(line)), to = Math.min(run[1], l.getLineVisibleEnd(line));
-                if (from >= to) continue;
-                float left = l.getPrimaryHorizontal(from);
-                float right = left + l.getPaint().measureText(quote.text(), from, to);
-                float base = l.getLineBaseline(line);
-                canvas.drawRoundRect(left - size * 0.14f, base - size * 0.86f, right + size * 0.14f, base + size * 0.27f,
-                        size * 0.16f, size * 0.16f, p);
-            }
-        }
     }
 
     /** The largest type, up to about 18sp, that holds the whole quote. */

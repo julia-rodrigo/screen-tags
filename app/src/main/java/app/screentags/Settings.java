@@ -25,10 +25,6 @@ final class Settings {
     int clear() { return Math.floorMod(p.getInt("clear", 1), 3); }
     void clear(int level) { p.edit().putInt("clear", level).commit(); }
 
-    /** Highlight every word, not only the chosen ones. */
-    boolean markAll() { return p.getBoolean("markAll", false); }
-    void markAll(boolean all) { p.edit().putBoolean("markAll", all).commit(); }
-
     String finger() { return p.getString("finger", "trail"); }
     void finger(String f) { p.edit().putString("finger", f).commit(); }
 

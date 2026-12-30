@@ -6,9 +6,6 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.BackgroundColorSpan;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -44,16 +41,12 @@ public class QuoteWidget extends AppWidgetProvider {
 
     static RemoteViews views(Context c) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
-        Quotes.Quote quote = new Quotes(c).now();
+        String text = new Quotes(c).nowText();
         Settings settings = new Settings(c);
-        SpannableString words = new SpannableString(quote.text().isEmpty() ? "Tap to add your first quote" : quote.text());
-        for (int[] run : Marks.runs(quote, settings.markAll())) {
-            words.setSpan(new BackgroundColorSpan(Marks.ON_LIGHT), run[0], run[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
         // One text view for each font: a widget cannot change the font of a view.
         for (int i = 0; i < QUOTES.length; i++) {
             v.setViewVisibility(QUOTES[i], i == settings.font() ? View.VISIBLE : View.GONE);
-            v.setTextViewText(QUOTES[i], words);
+            v.setTextViewText(QUOTES[i], text.isEmpty() ? "Tap to add your first quote" : text);
         }
         v.setInt(R.id.light, "setImageAlpha", new int[] {240, 175, 95}[settings.clear()]);
         v.setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(c, 0,

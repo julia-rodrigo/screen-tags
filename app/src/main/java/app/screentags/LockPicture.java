@@ -45,7 +45,8 @@ final class LockPicture {
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(out);
         Bitmap photo = BitmapFactory.decodeFile(photo(c).getPath());
-        if (photo != null) {
+        boolean paper = photo == null;
+        if (!paper) {
             float s = Math.max((float) w / photo.getWidth(), (float) h / photo.getHeight());
             float pw = photo.getWidth() * s, ph = photo.getHeight() * s;
             canvas.drawBitmap(photo, null, new RectF((w - pw) / 2, (h - ph) / 2, (w + pw) / 2, (h + ph) / 2),
@@ -61,18 +62,18 @@ final class LockPicture {
         canvas.translate((w - layout.getWidth()) / 2f, h * TOP + (h * (BOTTOM - TOP) - layout.getHeight()) / 2f);
         TextPaint ink = layout.getPaint();
         // A soft light around the letters keeps black readable on a dark or busy picture.
-        ink.setShadowLayer(w * 0.022f, 0, 0, new int[] {255, 200, 110}[settings.clear()] << 24 | 0xFFFFFF);
+        ink.setShadowLayer(w * 0.022f, 0, 0, new int[] {230, 160, 80}[settings.clear()] << 24 | 0xFFFFFF);
         layout.draw(canvas);
         layout.draw(canvas);
         ink.clearShadowLayer();
-        highlight(canvas, layout, quote, settings);
+        highlight(canvas, layout, quote, settings, paper ? Marks.ON_LIGHT : Marks.ON_PICTURE);
         layout.draw(canvas);
         return out;
     }
 
-    private static void highlight(Canvas canvas, StaticLayout l, Quotes.Quote quote, Settings settings) {
+    private static void highlight(Canvas canvas, StaticLayout l, Quotes.Quote quote, Settings settings, int colour) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(Marks.colour(quote.id()) & 0xFFFFFF | new int[] {255, 225, 175}[settings.clear()] << 24);
+        p.setColor(colour);
         float size = l.getPaint().getTextSize();
         for (int[] run : Marks.runs(quote, settings.markAll())) {
             for (int line = l.getLineForOffset(run[0]); line <= l.getLineForOffset(run[1] - 1); line++) {
@@ -87,12 +88,12 @@ final class LockPicture {
         }
     }
 
-    /** The largest type, up to about 26sp, that holds the whole quote. */
+    /** The largest type, up to about 18sp, that holds the whole quote. */
     static StaticLayout fit(Context c, String text, int w, int h) {
         TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(INK);
         p.setTypeface(c.getResources().getFont(Settings.FONTS[new Settings(c).font()]));
-        float size = w * 0.072f;
+        float size = w * 0.05f;
         while (true) {
             p.setTextSize(size);
             StaticLayout l = StaticLayout.Builder.obtain(text, 0, text.length(), p, Math.round(w * 0.86f))

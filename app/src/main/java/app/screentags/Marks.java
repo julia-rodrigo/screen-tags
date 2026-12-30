@@ -7,12 +7,11 @@ import java.util.regex.Pattern;
 
 /** Where the highlighter goes. */
 final class Marks {
-    private static final int[] COLOURS = {0xFFFFD84D, 0xFFFFA9CB, 0xFFC9B8FF, 0xFF9CCBFF, 0xFFA6E3BE, 0xFFFFC078};
+    /** Neutral and see-through: warm grey on something light, cream on a picture. */
+    static final int ON_LIGHT = 0x48857C6C, ON_PICTURE = 0x70FFF8E8;
     private static final Pattern WORD = Pattern.compile("\\S+");
 
     private Marks() {}
-
-    static int colour(int id) { return COLOURS[id % COLOURS.length]; }
 
     /** {start, end} of each run of highlighted words. */
     static List<int[]> runs(Quotes.Quote q, boolean all) {

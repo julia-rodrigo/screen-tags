@@ -11,7 +11,7 @@
         <item name="android:text">Your quote shows here</item>
         <item name="android:autoSizeTextType">uniform</item>
         <item name="android:autoSizeMinTextSize">8sp</item>
-        <item name="android:autoSizeMaxTextSize">28sp</item>
+        <item name="android:autoSizeMaxTextSize">18sp</item>
         <item name="android:autoSizeStepGranularity">0.5sp</item>
     </style>
     <color name="night">#0F1115</color>

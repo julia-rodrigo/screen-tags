@@ -48,7 +48,7 @@ public class QuoteWidget extends AppWidgetProvider {
         Settings settings = new Settings(c);
         SpannableString words = new SpannableString(quote.text().isEmpty() ? "Tap to add your first quote" : quote.text());
         for (int[] run : Marks.runs(quote, settings.markAll())) {
-            words.setSpan(new BackgroundColorSpan(Marks.colour(quote.id())), run[0], run[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            words.setSpan(new BackgroundColorSpan(Marks.ON_LIGHT), run[0], run[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         // One text view for each font: a widget cannot change the font of a view.
         for (int i = 0; i < QUOTES.length; i++) {

@@ -9,9 +9,10 @@
 @font-face{font-family:Grotesk;src:url(fonts/space-grotesk-latin-700-normal.woff2);font-weight:700}
 @font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2);font-weight:400}
 @font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2);font-weight:600}
-@font-face{font-family:Soft;src:url(fonts/nunito-latin-700-normal.woff2)}
+@font-face{font-family:Soft;src:url(fonts/nunito-latin-400-normal.woff2)}
+@font-face{font-family:Thin;src:url(fonts/space-grotesk-latin-300-normal.woff2)}
 @font-face{font-family:Hand;src:url(fonts/patrick-hand-latin-400-normal.woff2)}
-@font-face{font-family:Story;src:url(fonts/lora-latin-600-italic.woff2)}
+@font-face{font-family:Story;src:url(fonts/lora-latin-400-italic.woff2)}
 :root{--ink:#f6f1e7;--mute:#9a9ca5;--line:#ffffff14;--gold:#e9a23b;--mint:#8fb8a0;--mono:Plex,monospace}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#0f1115;color:var(--ink);font:15px/1.5 Grotesk,system-ui,sans-serif;overflow-x:hidden}
@@ -37,10 +38,10 @@ h2 .sp{flex:1}
 #map{display:block;width:100%;max-width:440px;margin:0 auto;touch-action:pan-y;overflow:visible}
 #map text{text-anchor:middle;fill:var(--ink);font-family:var(--mono)}
 #map [role=button]{cursor:pointer;outline-offset:2px}
-mark{background:var(--m);color:#111;border-radius:.2em;padding:0 .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark{background:var(--m,#f6f1e72e);color:inherit;border-radius:.2em;padding:0 .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .words{font-size:17px;line-height:1.9;margin-top:4px}
 .words button{padding:3px 4px;border-radius:5px}
-.words [aria-pressed=true]{background:var(--m);color:#111}
+.words [aria-pressed=true]{background:#f6f1e73d}
 #now{font-size:19px;font-family:var(--quote);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;max-width:520px;margin:6px auto 0;width:100%;display:block}
 /* table */
 .tabs{display:flex;gap:20px;margin:4px 0 6px}
@@ -146,8 +147,7 @@ nav [aria-current]{color:var(--gold)}
 const $ = id => document.getElementById(id);
 const COLOURS = ["#e9a23b", "#f4a6c6", "#b9a4ff", "#7fb6ff", "#8fb8a0", "#f5d76e"], MINT = "#8fb8a0";
 const EVERY = [[15, "15 min"], [30, "30 min"], [60, "hour"], [180, "3 hours"], [720, "12 hours"], [1440, "day"], [0, null]];
-const FONTS = [["Soft", "Soft"], ["Hand", "Handwritten"], ["Story", "Storybook"], ["Grotesk", "Space"]], CLEAR = ["Solid", "A little", "A lot"];
-const MARKS = ["#ffd84d", "#ffa9cb", "#c9b8ff", "#9ccbff", "#a6e3be", "#ffc078"], markColour = id => MARKS[id % 6];
+const FONTS = [["Soft", "Soft"], ["Hand", "Handwritten"], ["Story", "Storybook"], ["Thin", "Space"]], CLEAR = ["Solid", "A little", "A lot"];
 const PAGES = [["✦", "Sky"], ["◆", "Quotes"], ["▲", "Screens"]];
 let S, tab = "all", draft = null, page = 0, sorting = false;
 
@@ -248,7 +248,7 @@ function map(enter) {
     g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } };
   });
   const q = quotes.find(q => q.id === now);
-  if (q) { $("now").innerHTML = marked(q); $("now").style.setProperty("--m", markColour(q.id)); } else $("now").textContent = "No quotes yet. Tap here to add your first one.";
+  if (q) $("now").innerHTML = marked(q); else $("now").textContent = "No quotes yet. Tap here to add your first one.";
   $("now").onclick = () => q ? edit(q) : add();
   $("progress").textContent = !n ? "" : left.length ? "Each shape is a quote. Every one lights up before any repeats." : "Every quote has lit up. The next one starts a fresh random round.";
 }
@@ -311,12 +311,12 @@ function grip(tr, q) {
 
 function phone(lock) {
   const q = S.q.quotes.find(q => q.id === S.q.now), text = q ? marked(q) : "Your quote", size = q ? q.text.length : 10, on = !lock || S.lock;
-  const small = size > 260 ? 5.2 : size > 130 ? 6.6 : 9, time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/ ?[ap]m/i, "");
+  const small = size > 260 ? 5 : size > 130 ? 6 : 7, time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/ ?[ap]m/i, "");
   const apps = [0, 1, 2, 3].map(i => shape(i, 29 + i * 28, 254, 6, COLOURS[i], false)).join("");
   return `<svg viewBox="0 0 142 280" aria-hidden="true"><rect x="1" y="1" width="140" height="278" rx="20" fill="${lock ? "#e9e0cd" : "#0f1115aa"}" stroke="#ffffff3a"/>${lock ? Array.from({ length: 21 }, (_, i) => `<path d="M2 ${20 + i * 12}h138" stroke="#7a8fc4" opacity=".25"/>`).join("") : sky(45, 9, 142, 280)}
     ${lock ? `<text x="71" y="62" text-anchor="middle" style="fill:#111" font-family="Plex" font-size="28">${time}</text>`
       : `<rect x="10" y="40" width="122" height="150" rx="13" fill="#fff" opacity="${[.94, .7, .4][S.clear]}"/>${shape(0, 71, 181, 4, "#111111", true)}${apps}`}
-    <foreignObject x="${lock ? 12 : 18}" y="${lock ? 82 : 46}" width="${lock ? 118 : 106}" height="${lock ? 130 : 126}" opacity="${on ? 1 : .3}"><div class="in-t" xmlns="http://www.w3.org/1999/xhtml" style="font-size:${small}px;--m:${markColour(q ? q.id : 0)}"><div>${text}</div></div></foreignObject></svg>`;
+    <foreignObject x="${lock ? 12 : 18}" y="${lock ? 82 : 46}" width="${lock ? 118 : 106}" height="${lock ? 130 : 126}" opacity="${on ? 1 : .3}"><div class="in-t" xmlns="http://www.w3.org/1999/xhtml" style="font-size:${small}px;--m:#857c6c48"><div>${text}</div></div></foreignObject></svg>`;
 }
 function screens(enter) {
   const mk = (lock, label, state, act) => { const b = el("button", { className: "phone" + (enter ? " in" : ""), innerHTML: phone(lock), onclick: act }); b.append(el("span", { textContent: label, className: state ? "on" : "" })); return b; };
@@ -376,7 +376,6 @@ function editor(q, save) {
   const text = q.text, first = JSON.stringify(q.hl || []);
   let marks = JSON.parse(first), was = text;
   const words = el("div", { className: "words" }), tip = el("p", { className: "hint", textContent: "Tap words to highlight them" });
-  words.style.setProperty("--m", markColour(q.id));
   const paint = () => {
     const list = area.value.match(/\S+/g) || [];
     tip.hidden = !list.length;
